@@ -1,0 +1,6 @@
+.DS_Store
+.venv/
+.ipynb_checkpoints/
+
+# Downloaded datasets
+data/
