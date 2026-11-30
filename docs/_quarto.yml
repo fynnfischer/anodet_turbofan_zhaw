@@ -1,0 +1,26 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "ANODET Turbofan"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: notes/index.qmd
+        text: Notes
+      - href: script.qmd
+        text: Script (PDF)
+      - href: dataset.qmd
+        text: Dataset (PDF)
+      - href: presentation.qmd
+        text: Presentation
+  sidebar:
+    - title: Notes
+      contents: notes/*.qmd
+
+format:
+  html:
+    theme: cosmo
+    toc: true

@@ -1,0 +1,7 @@
+---
+title: "Script: AI for Anomaly Detection"
+---
+
+<iframe src="files/AI-for-Anomaly-Detection.pdf" width="100%" height="900px" style="border:none;"></iframe>
+
+[Download PDF](files/AI-for-Anomaly-Detection.pdf)

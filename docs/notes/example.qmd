@@ -1,0 +1,22 @@
+---
+title: "Thoughts Fynn"
+date: 2026-11-30
+---
+
+## Basic Approach to problem
+
+- Try different model approaches and compare them. 
+
+- Linear regression
+- CNN
+- TCN
+
+then once we have found the best model for the problem move on to domain shift and figure out how far we can go. 
+
+## Domain shift
+
+- There is no label for flight duration, domain shift in this perspective not directly possible
+- Trianing on one engin and shifting to others is possible. 
+
+
+
