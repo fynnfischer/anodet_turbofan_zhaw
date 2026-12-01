@@ -1,0 +1,6 @@
+{
+  "model_name": "baseline_linear",
+  "input_mode": "regression",
+  "tau": 0.00028129315440310164,
+  "artifact_file": "model.joblib"
+}
