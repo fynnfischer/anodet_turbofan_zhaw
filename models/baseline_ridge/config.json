@@ -1,0 +1,7 @@
+{
+  "model_name": "baseline_ridge",
+  "input_mode": "regression",
+  "alpha": 1.0,
+  "tau": 0.009247349575161934,
+  "artifact_file": "model.joblib"
+}
