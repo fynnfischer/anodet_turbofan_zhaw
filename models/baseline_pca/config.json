@@ -2,6 +2,6 @@
   "model_name": "baseline_pca",
   "input_mode": "reconstruction",
   "n_components": 5,
-  "tau": 1.8058131827274336e-05,
+  "tau": 1.8035345419775695e-05,
   "artifact_file": "model.joblib"
 }
