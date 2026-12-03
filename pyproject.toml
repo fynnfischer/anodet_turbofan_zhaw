@@ -5,6 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastparquet>=2026.11.0",
     "gdown>=6.5.2",
     "h5py>=3.16.0",
     "ipykernel>=7.4.0",

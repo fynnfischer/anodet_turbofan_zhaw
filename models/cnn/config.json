@@ -1,0 +1,31 @@
+{
+  "model_name": "cnn",
+  "input_mode": "windowed_regression",
+  "tau": 1.742151471262332e-05,
+  "window_len": 32,
+  "overlap": 16,
+  "healthy_max_cycle": 15,
+  "features": [
+    "alt",
+    "Mach",
+    "TRA",
+    "T2"
+  ],
+  "targets": [
+    "T24",
+    "T30",
+    "T48",
+    "T50",
+    "P15",
+    "P2",
+    "P21",
+    "P24",
+    "Ps30",
+    "P40",
+    "P50",
+    "Nf",
+    "Nc",
+    "Wf"
+  ],
+  "artifact_file": "model.joblib"
+}
