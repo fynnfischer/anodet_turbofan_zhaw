@@ -1,0 +1,38 @@
+---
+title: "LNW2 Presentation Plan"
+date: 2026-12-08
+---
+
+## Storyline (8 Sections)
+
+1. **Title & LNW1 Recap**
+   - Unsupervised novelty detection on healthy flights ($\text{cycle} \le 20$): $W \to X_s$ (or $[W, X_s]$), aggregate step MSE to cycle score $S_C$, alert when $S_C > \tau$.
+
+2. **Why Full DS02 Dataset + Ground-Truth Test Benchmark**
+   - *Lecture `data.h5` vs. Full DS02*: 0.1 Hz $\to$ 1 Hz, removed virtual sensors (`T40`, `P30`), added labels (`hs`, `RUL`, $\theta$) on `test` only, and gained flight class `Fc`.
+   - *Plots*: Flight duration by `Fc` (`Unit 11: Fc=3`, `Unit 15: Fc=2`, `Unit 14: Fc=1`) + test `hs` onset ($t_s = 19, 36, 24$) and active $\theta$ (`HPT_eff_mod`, `LPT_eff_mod`, `LPT_flow_mod`).
+
+3. **Baseline Models (`Linear`, `PCA`) — Train & Validation**
+   - Instantaneous baselines trained on healthy `train` (`units 5, 10, 18, 20`, `Fc=3`).
+   - *Plots*: Train residual distribution / PCA variance + validation (`units 2, 16`) $S_C$ trajectories with $\tau$ (`p99`).
+
+4. **Temporal Neural Models (`CNN`, `TCN`) — Train & Validation**
+   - Short-window causal `CNN` vs. dilated causal `TCN` capturing temporal lag.
+   - *Plots*: Train / early-stop loss curves + validation (`units 2, 16`) $S_C$ trajectories with $\tau$.
+
+5. **Beyond the Lecture (`TBD`) — Train & Validation**
+   - Extra architecture not covered in lectures (e.g. `GRU` or `XGBoost`/`LightGBM` with lags).
+   - *Plots*: Training curve / diagnostics + validation (`units 2, 16`) $S_C$ trajectories with $\tau$.
+
+6. **Select Best Model (Test Comparison on `Fc = 3`)**
+   - Unified cycle aggregation ($S_C$) and $\tau$ calibration across all models.
+   - Compare threshold-independently (`AUROC`, `PR-AUC`, Spearman $r$ vs. $\max|\theta|$) + thresholded (`Precision`, `Recall`, `Healthy FPR`, alarm delay $t_{\text{hat}} - t_s$) on in-domain `Unit 11 (Fc=3)`.
+   - *Plots*: Comparison table + normalized $S_C / \tau$ trajectory plot on `Unit 11`.
+
+7. **Fault Isolation on Best Model**
+   - Decompose residuals per physical sensor (`T48`, `T50`, `Nc`, `Wf`) to localize the fault and match against DS02 ground truth (`HPT` / `LPT` degradation).
+   - *Plots*: Per-sensor `AP` ranking / PR curve + top-sensor cycle residual trajectories.
+
+8. **Domain Shift on Best Model (`Fc=3` $\to$ `Fc=1`)**
+   - Anchor on `Fc=3` test performance (`Unit 11`), then evaluate & adapt the `Fc=3` model on short-flight `Unit 14 (Fc=1)` (zero-shot vs. $\tau$-recalibration / few-shot adaptation on healthy prefix cycles).
+   - *Plots*: `W` distribution shift (`Fc=3` vs. `Fc=1`) + `Unit 14` $S_C / \tau$ trajectories (zero-shot vs. adapted) + metrics comparison.

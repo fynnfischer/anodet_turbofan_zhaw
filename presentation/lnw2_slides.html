@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turbofan Engine Degradation Detection — ANODET LNW2</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #1b242d;
+      --muted: #5c6670;
+      --rule: #dce2e8;
+      --accent: #16537e;
+      --soft-row: #f7f9fb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: #e9edf1;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 18px 64px;
+    }
+
+    .slide {
+      display: none;
+      width: 1280px;
+      height: 720px;
+      background: var(--bg);
+      padding: 44px 58px 46px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      position: relative;
+      flex-direction: column;
+    }
+
+    .slide.active { display: flex; }
+
+    .zhaw-mark {
+      position: absolute;
+      top: 34px;
+      right: 54px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    /* Slide 1: Title */
+    .slide-title {
+      justify-content: center;
+      padding: 58px 72px;
+    }
+
+    .title-kicker {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .slide-title h1 {
+      font-size: 46px;
+      line-height: 1.14;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      max-width: 920px;
+      margin-bottom: 14px;
+    }
+
+    .title-subtitle {
+      font-size: 21px;
+      color: var(--muted);
+      font-weight: 400;
+      max-width: 820px;
+      margin-bottom: 34px;
+    }
+
+    .title-meta {
+      font-size: 16px;
+      color: var(--ink);
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+      max-width: 680px;
+    }
+
+    .title-pipeline {
+      margin-top: 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Content slides */
+    .slide-header {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 20px;
+      padding-right: 90px;
+    }
+
+    .slide-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .slide-header h2 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 32px;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .split-wide {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 30px;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .tri-plots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: start;
+      flex: 1;
+      min-height: 0;
+      margin-top: 14px;
+    }
+
+    .plot-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .plot-slot img {
+      max-width: 100%;
+      max-height: 525px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .tri-plots .plot-slot img {
+      max-height: 430px;
+    }
+
+    .plot-caption {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    ul.points {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    ul.points li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    ul.points li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .keywords {
+      font-size: 15px;
+      color: var(--muted);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .keywords strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .takeaway {
+      margin-top: 16px;
+      padding-left: 12px;
+      border-left: 2px solid var(--accent);
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr.selected {
+      background: var(--soft-row);
+      font-weight: 600;
+    }
+
+    tr.selected td:first-child {
+      color: var(--accent);
+    }
+
+    .slide-footer {
+      position: absolute;
+      left: 58px;
+      right: 54px;
+      bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      padding: 6px 12px;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      font-size: 13px;
+      z-index: 20;
+    }
+
+    .nav-bar button {
+      border: 1px solid var(--rule);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .nav-bar button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .nav-counter {
+      min-width: 54px;
+      text-align: center;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media print {
+      @page {
+        size: 1280px 720px;
+        margin: 0;
+      }
+      html, body {
+        background: #ffffff;
+        height: auto;
+      }
+      .deck {
+        padding: 0;
+        display: block;
+      }
+      .slide {
+        display: flex !important;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .nav-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+
+    <!-- Slide 1: Title -->
+    <section class="slide slide-title active" aria-label="Slide 1">
+      <div class="zhaw-mark">zhaw</div>
+      <div class="title-kicker">ANODET · LNW2</div>
+      <h1>Turbofan Engine Degradation Detection</h1>
+      <p class="title-subtitle">Residual-Based Fault Detection on Full N-CMAPSS DS02</p>
+      <div class="title-meta">Sebastian Brütsch · Elea Ferrarese · Fynn Fischer</div>
+      <div class="title-pipeline">Healthy baseline (cycle &le; 20) &rarr; Reconstruction residual &rarr; Cycle score S<sub>C</sub></div>
+    </section>
+
+    <!-- Slide 2: Dataset & Test Benchmark -->
+    <section class="slide" aria-label="Slide 2">
+      <div class="zhaw-mark">zhaw</div>
+      <header class="slide-header">
+        <div class="slide-kicker">Dataset</div>
+        <h2>Full N-CMAPSS DS02 &amp; Test Benchmark</h2>
+      </header>
+      <div class="body">
+        <div class="keywords">
+          <strong>Why full DS02:</strong> 1 Hz full-flight telemetry &middot; 14 physical sensors X<sub>s</sub> + 4 operating conditions W &middot; ground-truth labels (h<sub>s</sub>, RUL, &theta;) &middot; multiple flight classes F<sub>c</sub>
+        </div>
+        <div class="tri-plots">
+          <div class="plot-slot">
+            <img src="plots/01_test_rul_hs.png" alt="Test units RUL and health state trajectories" />
+            <div class="plot-caption">Test ground truth: RUL &amp; fault onset t<sub>s</sub> (h<sub>s</sub> = 0)</div>
+          </div>
+          <div class="plot-slot">
+            <img src="plots/02_test_theta.png" alt="Active degradation parameters theta across test units" />
+            <div class="plot-caption">Active &theta; components (HPT/LPT faults)</div>
+          </div>
+          <div class="plot-slot">
+            <img src="plots/03_flight_duration_by_fc.png" alt="Flight duration distribution by flight class" />
+            <div class="plot-caption">Flight durations across F<sub>c</sub> &isin; {1, 2, 3}</div>
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Train: Units 5, 10, 18, 20 (F<sub>c</sub> = 3) &middot; Val: Units 2, 16 (F<sub>c</sub> = 3) &middot; Test: Units 11, 15, 14</span>
+        <span>2 / 10</span>
+      </footer>
+    </section>
+
+    <!-- Slide 3: Baselines -->
+    <section class="slide" aria-label="Slide 3">
+      <div class="zhaw-mark">zhaw</div>
+      <header class="slide-header">
+        <div class="slide-kicker">Baselines</div>
+        <h2>Static Models: Linear &amp; PCA on Validation</h2>
+      </header>
+      <div class="body">
+        <div class="split">
+          <div>
+            <ul class="points">
+              <li><strong>Linear Regression:</strong> predicts sensor readings directly from operating conditions W<sub>t</sub> &rarr; X<sub>s,t</sub>.</li>
+              <li><strong>PCA (5 / 18 PCs):</strong> reconstructs joint [W<sub>t</sub>, X<sub>s,t</sub>] subspace (99.96% variance explained).</li>
+              <li><strong>Observation:</strong> Linear retains ~10&times; higher healthy residual floor; PCA separates healthy cycles cleanly and reveals drift on Units 2 &amp; 16.</li>
+            </ul>
+            <p class="takeaway">Both models operate point-wise in time and ignore engine thermal &amp; rotor lag.</p>
+          </div>
+          <div class="plot-slot">
+            <img src="plots/04_val_baselines.png" alt="Linear and PCA validation S_C score trajectories without threshold" />
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Validation Units 2 &amp; 16 (F<sub>c</sub> = 3) &middot; Healthy calibration: cycle &le; 20</span>
+        <span>3 / 10</span>
+      </footer>
+    </section>
+
+    <!-- Slide 4: Engine Lag (CNN vs TCN) -->
+    <section class="slide" aria-label="Slide 4">
+      <div class="zhaw-mark">zhaw</div>
+      <header class="slide-header">
+        <div class="slide-kicker">Temporal Modeling</div>
+        <h2>Accounting for Engine Lag: CNN vs. TCN</h2>
+      </header>
+      <div class="body">
+        <div class="split">
+          <div>
+            <ul class="points">
+              <li><strong>Causal CNN:</strong> 3 causal Conv1D layers over 32-step windows (receptive field 15 s, ~2k params).</li>
+              <li><strong>Causal TCN:</strong> 5 dilated residual blocks (receptive field 125 s, ~32k params).</li>
+              <li><strong>Observation:</strong> Both suppress transient operating-point spikes and produce smooth degradation curves on validation.</li>
+            </ul>
+            <p class="takeaway">Fixed finite windows capture short-term dynamics, but require large kernels/dilation for longer flight history.</p>
+          </div>
+          <div class="plot-slot">
+            <img src="plots/05_val_cnn_vs_tcn.png" alt="CNN and TCN validation S_C score trajectories without threshold" />
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Validation Units 2 &amp; 16 (F<sub>c</sub> = 3) &middot; Causal residual regressors [W, X<sub>s</sub>] &rarr; X<sub>s,t</sub></span>
+        <span>4 / 10</span>
+      </footer>
+    </section>
+
+    <!-- Slide 5: Beyond the Lecture (GRU) -->
+    <section class="slide" aria-label="Slide 5">
+      <div class="zhaw-mark">zhaw</div>
+      <header class="slide-header">
+        <div class="slide-kicker">Beyond the Lecture</div>
+        <h2>Recurrent Residual Model: GRU</h2>
+      </header>
+      <div class="body">
+        <div class="split">
+          <div>
+            <ul class="points">
+              <li><strong>Architecture:</strong> 1-layer GRU (48 hidden units, ~9.8k params) carried causally over each flight.</li>
+              <li><strong>Advantage:</strong> Continuous hidden state tracks slow thermal inertia without window-size cutoff.</li>
+              <li><strong>Validation behavior:</strong> Flat, near-zero baseline through cycle 20 followed by monotonic rise on both validation engines.</li>
+            </ul>
+          </div>
+          <div class="plot-slot">
+            <img src="plots/06_val_gru.png" alt="GRU validation S_C score trajectory without threshold" />
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Validation Units 2 &amp; 16 (F<sub>c</sub> = 3)</span>
+        <span>5 / 10</span>
+      </footer>
+    </section>
+
+    <!-- Slide 6: Model Comparison -->
+    <section class="slide" aria-label="Slide 6">
+      <div class="zhaw-mark">zhaw</div>
+      <header class="slide-header">
+        <div class="slide-kicker">Model Selection</div>
+        <h2>Threshold-Independent Comparison on Test Unit 11 (F<sub>c</sub> = 3)</h2>
+      </header>
+      <div class="body">
+        <div class="split-wide">
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">PR-AUC</th>
+                  <th class="num">AUROC</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="selected">
+                  <td>GRU (Selected)</td>
+                  <td class="num">0.955</td>
+                  <td class="num">0.901</td>
+                </tr>
+                <tr>
+                  <td>PCA (5 PCs)</td>
+                  <td class="num">0.951</td>
+                  <td class="num">0.882</td>
+                </tr>
+                <tr>
+                  <td>CNN (RF = 15 s)</td>
+                  <td class="num">0.948</td>
+                  <td class="num">0.871</td>
+                </tr>
+                <tr>
+                  <td>TCN (RF = 125 s)</td>
+                  <td class="num">0.937</td>
+                  <td class="num">0.848</td>
+                </tr>
+                <tr>
+                  <td>Linear Regression</td>
+                  <td class="num">0.845</td>
+                  <td class="num">0.691</td>
+                </tr>
+              </tbody>
+            </table>
+            <ul class="points">
+              <li>Evaluated before choosing a threshold using ground-truth health state h<sub>s</sub> on Unit 11 (Lab 07a setup).</li>
+              <li><strong>GRU</strong> achieves the highest PR-AUC (0.955) and AUROC (0.901) with clear separation after t<sub>s</sub> = 19.</li>
+            </ul>
+          </div>
+          <div class="plot-slot">
+            <img src="plots/07_test_u11_comparison.png" alt="Precision-Recall curve and S_C score trajectories on Unit 11" />
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Test Unit 11 (F<sub>c</sub> = 3, same flight class as training, t<sub>s</sub> = 19)</span>
+        <span>6 / 10</span>
+      </footer>
+    </section>
+
+    <!-- Slide 7: Threshold Selection -->
+    <section class="slide" aria-label="Slide 7">
+      <div class="zhaw-mark">zhaw</div>
+      <header class="slide-header">
+        <div class="slide-kicker">Threshold Calibration</div>
+        <h2>From Raw Quantile p99 to 3-Cycle Rolling p99 (GRU)</h2>
+      </header>
+      <div class="body">
+        <div class="split">
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Rule (cycle &le; 20)</th>
+                  <th class="num">&tau;</th>
+                  <th>Effect</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Raw | p99</td>
+                  <td class="num">1.91e-5</td>
+                  <td>Spike-inflated, outlier-sensitive</td>
+                </tr>
+                <tr class="selected">
+                  <td>3-cyc roll | p99</td>
+                  <td class="num">1.3e-5</td>
+                  <td>Smooth floor, zero healthy FA</td>
+                </tr>
+              </tbody>
+            </table>
+            <ul class="points">
+              <li><strong>Problem with raw p99:</strong> calibrated on 40 noisy healthy cycles, a single transient spike inflates &tau; yet still leaves isolated 1-flight outliers able to trip false alarms.</li>
+              <li><strong>Why 3-cyc roll | p99 is better:</strong> taking a 3-cycle rolling median filters single-cycle spikes before thresholding, tightening &tau; by ~32% while preserving sustained degradation onset.</li>
+            </ul>
+            <p class="takeaway">Selected rule: <strong>3-cycle rolling median + p99</strong>.</p>
+          </div>
+          <div class="plot-slot">
+            <img src="plots/08_val_thresholds_gru.png" alt="Comparison of raw p99 vs 3-cycle rolling median p99 on GRU validation trajectories" />
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Validation Units 2 &amp; 16 (F<sub>c</sub> = 3) &middot; Calibrated on healthy cycles &le; 20</span>
+        <span>7 / 10</span>
+      </footer>
+    </section>
+
+    <!-- Slide 8: Final Evaluation -->
+    <section class="slide" aria-label="Slide 8">
+      <div class="zhaw-mark">zhaw</div>
+      <header class="slide-header">
+        <div class="slide-kicker">Final Evaluation</div>
+        <h2>GRU + 3-Cycle Roll | p99 on Test Unit 11 (F<sub>c</sub> = 3)</h2>
+      </header>
+      <div class="body">
+        <div class="split">
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Rule</th>
+                  <th class="num">FPR</th>
+                  <th class="num">Prec.</th>
+                  <th class="num">Rec.</th>
+                  <th class="num">t&#770;</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Raw | p99</td>
+                  <td class="num">0.056</td>
+                  <td class="num">0.952</td>
+                  <td class="num">0.488</td>
+                  <td class="num">3</td>
+                </tr>
+                <tr class="selected">
+                  <td>3-cyc | p99</td>
+                  <td class="num">0.000</td>
+                  <td class="num">1.000</td>
+                  <td class="num">0.537</td>
+                  <td class="num">37</td>
+                </tr>
+              </tbody>
+            </table>
+            <ul class="points">
+              <li><strong>Clean alarm:</strong> zero healthy false alarms vs. cycle-3 spike under raw p99; detects at cycle 37 (<strong>22 cycles lead time</strong> before failure at cycle 59).</li>
+              <li><strong>Severity tracking:</strong> S<sub>C</sub> rises monotonically alongside true degradation max(|&theta;|) (Spearman &rho; = 0.856 on raw GRU).</li>
+            </ul>
+            <p class="takeaway">Next: isolate faulty components (Slide 9) &amp; check cross-flight generalization (Slide 10).</p>
+          </div>
+          <div class="plot-slot">
+            <img src="plots/09_test_u11_final_gru.png" alt="Final GRU detection and true degradation max theta tracking on Test Unit 11" />
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Test Unit 11 (F<sub>c</sub> = 3, fault onset t<sub>s</sub> = 19, failure at cycle 59)</span>
+        <span>8 / 10</span>
+      </footer>
+    </section>
+
+    <!-- Slide 9: Fault Isolation -->
+    <section class="slide" aria-label="Slide 9">
+      <div class="zhaw-mark">zhaw</div>
+      <header class="slide-header">
+        <div class="slide-kicker">Diagnostics</div>
+        <h2>Fault Isolation via Per-Sensor Residuals (Unit 11, GRU)</h2>
+      </header>
+      <div class="body">
+        <div class="split">
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Top Sensor</th>
+                  <th>Region</th>
+                  <th class="num">PR-AUC</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="selected">
+                  <td>T48 (HPT out)</td>
+                  <td>Turbine</td>
+                  <td class="num">0.966</td>
+                </tr>
+                <tr class="selected">
+                  <td>T50 (LPT out)</td>
+                  <td>Turbine</td>
+                  <td class="num">0.959</td>
+                </tr>
+                <tr class="selected">
+                  <td>Wf (Fuel flow)</td>
+                  <td>Combustor</td>
+                  <td class="num">0.939</td>
+                </tr>
+                <tr>
+                  <td>P2 (Fan inlet)</td>
+                  <td>Cold section</td>
+                  <td class="num">0.673</td>
+                </tr>
+              </tbody>
+            </table>
+            <ul class="points">
+              <li>Residuals scaled by healthy validation &sigma;<sub>s</sub> localize the fault without labels.</li>
+              <li>Hot-section sensors <strong>T48, T50, Wf</strong> react strongest, matching DS02 turbine faults (HPT/LPT).</li>
+            </ul>
+            <p class="takeaway">GRU not only detects degradation, it points directly to the affected turbine section.</p>
+          </div>
+          <div class="plot-slot">
+            <img src="plots/10_fault_isolation_u11.png" alt="Per-sensor PR-AUC ranking and signed residual heatmap on Unit 11" />
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Test Unit 11 (F<sub>c</sub> = 3, GRU) &middot; Active DS02 faults: HPT_eff, LPT_eff, LPT_flow</span>
+        <span>9 / 10</span>
+      </footer>
+    </section>
+
+    <!-- Slide 10: Domain Shift Contrast (TODO) -->
+    <section class="slide" aria-label="Slide 10">
+      <div class="zhaw-mark">zhaw</div>
+      <header class="slide-header">
+        <div class="slide-kicker">Open Challenge &middot; TODO</div>
+        <h2>Domain Shift Contrast Across Flight Classes (F<sub>c</sub> = 3, 2, 1)</h2>
+      </header>
+      <div class="body">
+        <div class="keywords">
+          <strong>Setup:</strong> same GRU + &tau; trained &amp; calibrated only on <strong>F<sub>c</sub> = 3</strong>, applied unchanged to all test units (no adaptation yet).
+        </div>
+        <div style="display: grid; grid-template-columns: 310px 1fr; gap: 26px; align-items: center; flex: 1; min-height: 0; margin-top: 12px;">
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Test Unit</th>
+                  <th>Flight Class</th>
+                  <th>Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="selected">
+                  <td>Unit 11</td>
+                  <td>F<sub>c</sub> = 3 (long)</td>
+                  <td>Clean healthy baseline</td>
+                </tr>
+                <tr>
+                  <td>Unit 15</td>
+                  <td>F<sub>c</sub> = 2 (med.)</td>
+                  <td>Transfers well</td>
+                </tr>
+                <tr>
+                  <td>Unit 14</td>
+                  <td>F<sub>c</sub> = 1 (short)</td>
+                  <td>Elevated healthy baseline</td>
+                </tr>
+              </tbody>
+            </table>
+            <ul class="points">
+              <li>Short flights (F<sub>c</sub> = 1) shift operating dynamics &rarr; healthy residuals exceed &tau;.</li>
+            </ul>
+            <p class="takeaway"><strong>TODO:</strong> Flight-class conditioning or domain adaptation for F<sub>c</sub> = 1 &amp; 2 (no solution yet).</p>
+          </div>
+          <div class="plot-slot">
+            <img src="plots/11_domain_shift_fc.png" alt="GRU cycle scores across Test Units 11 (Fc=3), 15 (Fc=2), and 14 (Fc=1) showing domain shift" />
+          </div>
+        </div>
+      </div>
+      <footer class="slide-footer">
+        <span>Test Units 11, 15, 14 &middot; GRU (3-cyc roll) with F<sub>c</sub>=3 threshold &tau;</span>
+        <span>10 / 10</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <nav class="nav-bar" aria-label="Slide navigation">
+    <button type="button" id="prevBtn">&larr; Prev</button>
+    <span class="nav-counter" id="counter">1 / 10</span>
+    <button type="button" id="nextBtn">Next &rarr;</button>
+  </nav>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      let idx = 0;
+
+      function show(n) {
+        idx = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        counter.textContent = (idx + 1) + ' / ' + slides.length;
+        prevBtn.disabled = idx === 0;
+        nextBtn.disabled = idx === slides.length - 1;
+      }
+
+      prevBtn.addEventListener('click', () => show(idx - 1));
+      nextBtn.addEventListener('click', () => show(idx + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          show(idx + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          show(idx - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          show(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          show(slides.length - 1);
+        }
+      });
+
+      show(0);
+    })();
+  </script>
+</body>
+</html>

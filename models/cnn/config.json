@@ -1,10 +1,9 @@
 {
   "model_name": "cnn",
   "input_mode": "windowed_regression",
-  "tau": 1.742151471262332e-05,
   "window_len": 32,
   "overlap": 16,
-  "healthy_max_cycle": 15,
+  "healthy_max_cycle": 20,
   "features": [
     "alt",
     "Mach",
@@ -27,5 +26,6 @@
     "Nc",
     "Wf"
   ],
-  "artifact_file": "model.joblib"
+  "tau": 2.8032949558109976e-05,
+  "artifact_file": "model.keras"
 }

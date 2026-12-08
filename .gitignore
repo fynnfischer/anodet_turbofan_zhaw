@@ -5,3 +5,7 @@ src/__pycache__/
 
 # Downloaded datasets
 data/
+
+docs/files/Labs/
+docs/files/Lectures/
+
