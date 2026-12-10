@@ -28,7 +28,7 @@
   "warmup": 64,
   "infer_chunk_len": 512,
   "infer_overlap": 128,
-  "healthy_max_cycle": 20,
-  "tau": 1.9090437490376644e-05,
+  "healthy_max_cycle": 15,
+  "tau": 4.28659186582081e-05,
   "artifact_file": "model.keras"
 }

@@ -1,7 +1,7 @@
 {
   "model_name": "baseline_linear",
   "input_mode": "regression",
-  "healthy_max_cycle": 20,
-  "tau": 0.00028129637939855456,
+  "healthy_max_cycle": 15,
+  "tau": 0.00031737444805912673,
   "artifact_file": "model.joblib"
 }

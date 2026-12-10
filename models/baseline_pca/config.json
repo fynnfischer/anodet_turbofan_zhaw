@@ -2,7 +2,7 @@
   "model_name": "baseline_pca",
   "input_mode": "reconstruction",
   "n_components": 5,
-  "healthy_max_cycle": 20,
-  "tau": 1.8035345419775695e-05,
+  "healthy_max_cycle": 15,
+  "tau": 1.9159000657964498e-05,
   "artifact_file": "model.joblib"
 }

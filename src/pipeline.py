@@ -8,6 +8,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+RAW_PATH = PROJECT_ROOT / "data" / "raw" / "N-CMAPSS_DS02-006.h5"
 MODELS_DIR = PROJECT_ROOT / "models"
 
 
@@ -34,6 +35,18 @@ def load_split(
         cols = meta["columns"]["scaler_feature_cols"]
         df[cols] = scaler.transform(df[cols]).astype(np.float32)
     return df, meta
+
+
+def load_dev_cycle_labels(units: list[int]) -> pd.DataFrame:
+    """Health state hs per (unit, cycle) of dev (train/val) units from the raw file. For model selection only, never for fitting."""
+    import h5py
+
+    with h5py.File(RAW_PATH, "r") as hdf:
+        names = [v.decode("utf-8") if isinstance(v, bytes) else str(v) for v in np.asarray(hdf["A_var"]).ravel()]
+        A = np.asarray(hdf["A_dev"], dtype=np.int32)
+    df = pd.DataFrame(A[:, [names.index(c) for c in ("unit", "cycle", "hs")]], columns=["unit", "cycle", "hs"])
+    df = df[df["unit"].isin(units)]
+    return df.groupby(["unit", "cycle"], as_index=False)["hs"].min()
 
 
 def score_cycles(df: pd.DataFrame, residuals: np.ndarray) -> pd.DataFrame:

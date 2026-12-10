@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turbofan Engine Degradation Detection</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #17202a;
+      --muted: #566573;
+      --navy: #16537e;
+      --navy-soft: #eef4f9;
+      --amber: #d97706;
+      --red: #c0392b;
+      --green: #2e8b57;
+      --border: #dce4ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+      padding: 24px 38px 20px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* Typography */
+    h1 {
+      font-size: clamp(28px, 2.5vw, 40px);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: clamp(22px, 2.0vw, 32px);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--border);
+      flex: 0 0 auto;
+    }
+
+    .info-line {
+      font-size: clamp(13px, 1.15vw, 17px);
+      color: var(--ink);
+      line-height: 1.35;
+      flex: 0 0 auto;
+    }
+
+    .info-line strong {
+      color: var(--navy);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+      background: #f3f6f9;
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--navy);
+    }
+
+    /* Slide 1: Title & LNW1 Workflow */
+    .slide-title {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 28px;
+      padding: 40px 56px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 960px;
+    }
+
+    .title-block h1 {
+      font-size: clamp(36px, 3.6vw, 56px);
+    }
+
+    .subtitle {
+      font-size: clamp(18px, 1.6vw, 24px);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .authors {
+      font-size: clamp(15px, 1.2vw, 19px);
+      color: var(--ink);
+      font-weight: 500;
+      margin-top: 6px;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      width: 100%;
+      max-width: 1220px;
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    .pipe-step {
+      position: relative;
+      background: var(--navy-soft);
+      border: 1.5px solid #cbd9e6;
+      border-top: 4px solid var(--navy);
+      border-radius: 10px;
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pipe-num {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+    }
+
+    .pipe-title {
+      font-size: clamp(16px, 1.35vw, 21px);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pipe-desc {
+      font-size: clamp(13px, 1.05vw, 16px);
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Global plot size cap: plots sit centered with breathing room instead of filling the slide */
+    .slide img {
+      max-height: 58vh;
+      max-width: 88%;
+      margin: 0 auto;
+    }
+
+    .plots-2 img,
+    .reason-plots img,
+    .fi-layout img {
+      max-height: 50vh;
+      max-width: 100%;
+    }
+
+    /* Plot containers filling viewport */
+    .plot-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .plot-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Slide 2: 3 uniform plots */
+    .grid-3 {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .grid-3 .cell {
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grid-3 img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .split-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      font-size: clamp(13px, 1.1vw, 16px);
+      color: var(--ink);
+      flex: 0 0 auto;
+    }
+
+    /* Slide 2: reasons with their plots underneath */
+    .reason-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 32px;
+      align-content: center;
+    }
+
+    .reason {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .reason-text {
+      flex: 0 0 auto;
+      border-left: 4px solid var(--navy);
+      padding-left: 14px;
+    }
+
+    .reason-title {
+      font-size: clamp(22px, 2.0vw, 34px);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .reason-sub {
+      font-size: clamp(17px, 1.55vw, 26px);
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .reason-plots {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .reason-plots.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reason-plots img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Slide 3: task formulation */
+    .task {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9vh;
+      padding: 0 4vw;
+    }
+
+    .task-statement {
+      font-size: clamp(28px, 3vw, 52px);
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .task-statement strong {
+      color: var(--navy);
+    }
+
+    .task-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4vw;
+    }
+
+    .task-col {
+      border-left: 4px solid var(--navy);
+      padding-left: 16px;
+    }
+
+    .task-label {
+      font-size: clamp(14px, 1.15vw, 19px);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .task-value {
+      font-size: clamp(19px, 1.7vw, 29px);
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+
+    /* Model slides: short facts row + two plots */
+    .facts {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3vw;
+      padding: 4vh 0 2vh;
+    }
+
+    .facts .task-value {
+      font-size: clamp(16px, 1.4vw, 24px);
+    }
+
+    .facts .task-detail {
+      font-size: clamp(13px, 1.05vw, 18px);
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 6px;
+    }
+
+    .plots-2 {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 5.6fr 7.4fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .plots-2 img {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: contain;
+      display: block;
+    }
+
+    .plots-2.plots-3 {
+      grid-template-columns: 5.6fr 7.4fr 5.6fr;
+      gap: 14px;
+    }
+
+    /* Plots + findings form one block, centered vertically below the title */
+    .slide.stacked .plots-2 {
+      flex: 0 0 auto;
+      margin-top: auto;
+    }
+
+    .slide.stacked .plots-2 img {
+      height: auto;
+      max-height: 48vh;
+    }
+
+    .facts.findings {
+      padding: 0;
+      margin-top: 4vh;
+    }
+
+    .slide.stacked .facts.findings {
+      margin-bottom: auto;
+    }
+
+    .facts.findings .task-detail {
+      font-size: clamp(14px, 1.15vw, 19px);
+      color: var(--ink);
+    }
+
+    .facts.facts-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .slide-note {
+      font-size: 0.6em;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Next: temporal models slide */
+    .why-history {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 7.4fr 5fr;
+      gap: 4vw;
+      align-items: center;
+    }
+
+    .why-history img {
+      max-height: 62vh;
+      max-width: 100%;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .why-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3vh;
+    }
+
+    .why-claim {
+      font-size: clamp(17px, 1.45vw, 25px);
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .why-claim.muted-claim {
+      font-size: clamp(14px, 1.15vw, 19px);
+      color: var(--muted);
+    }
+
+    .why-models {
+      display: flex;
+      flex-direction: column;
+      border-top: 1.5px solid var(--border);
+    }
+
+    .why-model {
+      display: grid;
+      grid-template-columns: 4.2em 1fr;
+      align-items: baseline;
+      padding: 1.4vh 0;
+      border-bottom: 1.5px solid var(--border);
+      font-size: clamp(14px, 1.2vw, 20px);
+    }
+
+    .why-name {
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .why-desc {
+      color: var(--ink);
+    }
+
+    /* Slide 5: PR-AUC table + plot */
+    .comp-layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    table.pr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(15px, 1.3vw, 20px);
+    }
+
+    table.pr-table th,
+    table.pr-table td {
+      padding: 12px 14px;
+      border-bottom: 1.5px solid var(--border);
+      text-align: left;
+    }
+
+    table.pr-table th {
+      color: var(--navy);
+      font-weight: 700;
+      border-bottom: 2.5px solid var(--navy);
+    }
+
+    table.pr-table td:last-child,
+    table.pr-table th:last-child {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.pr-table tr.best td {
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    /* Slide 9: Fault isolation */
+    .fi-layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.02fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .fi-left {
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fi-left img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .fi-right {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fi-top {
+      flex: 1.12 1 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fi-bottom {
+      flex: 0.88 1 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fi-top img,
+    .fi-bottom img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    @media print {
+      @page { size: landscape; margin: 0; }
+      html, body { overflow: visible; height: auto; }
+      .deck { width: auto; height: auto; }
+      .slide {
+        position: relative;
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+
+    <!-- Slide 1: Simplified Title & Pipeline from Presentation 1 -->
+    <section class="slide slide-title active">
+      <div class="title-block">
+        <h1>Turbofan Engine Degradation Detection</h1>
+        <div class="subtitle">Anomaly Detection Using NASA N-CMAPSS (DS02)</div>
+        <div class="authors">Sebastian Br&uuml;tsch &middot; Elea Ferrarese &middot; Fynn Fischer</div>
+      </div>
+    </section>
+
+    <!-- Slide 2: Why the full DS02 dataset instead of the lecture data.h5 -->
+    <section class="slide">
+      <h2>Why the Full N-CMAPSS DS02 Dataset?</h2>
+      <div class="reason-grid">
+        <div class="reason">
+          <div class="reason-text">
+            <div class="reason-title">Flight class <span class="mono">Fc</span></div>
+            <div class="reason-sub">&rarr; test under domain shift</div>
+          </div>
+          <div class="reason-plots">
+            <img src="plots/03_flight_duration_by_fc.png" alt="Flight duration by flight class" />
+          </div>
+        </div>
+        <div class="reason">
+          <div class="reason-text">
+            <div class="reason-title">True health state <span class="mono">hs</span></div>
+            <div class="reason-sub">&rarr; evaluate against real labels (test only)</div>
+          </div>
+          <div class="reason-plots two">
+            <img src="plots/01_test_rul_hs.png" alt="Remaining Useful Life and Health State" />
+            <img src="plots/02_test_theta.png" alt="Component health modifiers theta" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Task formulation -->
+    <section class="slide">
+      <h2>Task</h2>
+      <div class="task">
+        <div class="task-statement">
+          Detect <strong>if</strong> an engine is experiencing degradation<br />
+          and <strong>how strongly</strong>, using only healthy data.
+        </div>
+        <div class="task-cols">
+          <div class="task-col">
+            <div class="task-label">Train on</div>
+            <div class="task-value">Healthy cycles only</div>
+          </div>
+          <div class="task-col">
+            <div class="task-label">Output</div>
+            <div class="task-value">Degraded? + degradation score</div>
+          </div>
+          <div class="task-col">
+            <div class="task-label">Scope</div>
+            <div class="task-value"><span class="mono">Fc = 3</span> (long flights)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data split: engines per set, healthy cutoff, labels on test only -->
+    <section class="slide">
+      <h2>Data Split</h2>
+      <div class="info-line">Split by engine &middot; only <span class="mono">Fc = 3</span> for now</div>
+      <div class="plot-stage">
+        <img src="plots/03b_data_split.png" alt="Engines per split with healthy cutoff at cycle 20" />
+      </div>
+    </section>
+
+    <!-- Linear regression baseline -->
+    <section class="slide">
+      <h2>Baseline: Linear Regression</h2>
+      <div class="facts">
+        <div class="task-col">
+          <div class="task-label">Model</div>
+          <div class="task-value">Flight conditions <span class="mono">W</span> &rarr; sensors <span class="mono">X_s</span></div>
+          <div class="task-detail">4 inputs (alt, Mach, TRA, T2) predict 14 sensors, one time step at a time</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Trained on</div>
+          <div class="task-value">Healthy cycles &le; 15</div>
+          <div class="task-detail">4 train engines, ~720k time steps (1&nbsp;Hz), no labels</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Score</div>
+          <div class="task-value">S<sub>C</sub> = median MSE per cycle</div>
+          <div class="task-detail">residual = measured &minus; predicted &rarr; MSE over 14 sensors per time step &rarr; median over the flight</div>
+        </div>
+      </div>
+      <div class="plots-2 plots-3">
+        <img src="plots/04a_linear_pr.png" alt="Precision-recall curve of linear regression on validation" />
+        <img src="plots/04a_linear_val_scores.png" alt="Linear regression cycle scores on validation with train cutoff" />
+        <img src="plots/04a_linear_healthy_closeup.png" alt="Measured vs linear regression predicted T50 on a healthy validation flight" />
+      </div>
+    </section>
+
+    <!-- PCA baseline -->
+    <section class="slide">
+      <h2>Baseline: PCA Reconstruction</h2>
+      <div class="facts">
+        <div class="task-col">
+          <div class="task-label">Model</div>
+          <div class="task-value"><span class="mono">[W, X_s]</span> &rarr; 5 components &rarr; <span class="mono">[W, X_s]</span></div>
+          <div class="task-detail">18 features compressed to 5 principal components and reconstructed (99.9% of healthy variance)</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Trained on</div>
+          <div class="task-value">Healthy cycles &le; 15</div>
+          <div class="task-detail">4 train engines, ~720k time steps (1&nbsp;Hz), no labels</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Score</div>
+          <div class="task-value">S<sub>C</sub> = median MSE per cycle</div>
+          <div class="task-detail">residual = input &minus; reconstruction &rarr; MSE over 18 features per time step &rarr; median over the flight</div>
+        </div>
+      </div>
+      <div class="plots-2 plots-3">
+        <img src="plots/04c_pca_pr.png" alt="Precision-recall curve of PCA on validation" />
+        <img src="plots/04c_pca_val_scores.png" alt="PCA cycle scores on validation with train cutoff" />
+        <img src="plots/04c_pca_healthy_closeup.png" alt="Measured vs PCA predicted T50 on a healthy validation flight" />
+      </div>
+    </section>
+
+    <!-- Both baselines on test Unit 11 + where they fail -->
+    <section class="slide stacked">
+      <h2>Baselines on Test (Unit 11, <span class="mono">Fc = 3</span>)</h2>
+      <div class="plots-2">
+        <img src="plots/04e_baselines_test_pr.png" alt="Precision-recall curves of linear regression and PCA on test unit 11" />
+        <img src="plots/04e_baselines_test_scores.png" alt="Cycle scores of linear regression and PCA on test unit 11 relative to healthy level" />
+      </div>
+      <div class="facts findings">
+        <div class="task-col">
+          <div class="task-label">Early degradation is missed</div>
+          <div class="task-detail">Both scores stay at the healthy level for ~15 cycles after the onset. Linear only leaves its healthy range at cycle 56.</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Noisy flight-to-flight scores</div>
+          <div class="task-detail">Single healthy flights jump to ~3&times; the healthy median and overlap with early faults.</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">No flight history</div>
+          <div class="task-detail">Both models score each time step on its own. PCA also reconstructs the known <span class="mono">W</span> (21% of its healthy error). Next: temporal models predicting <span class="mono">X_s</span>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Next: temporal models — why history helps + which models follow -->
+    <section class="slide">
+      <h2>Next: Give the Model the Flight History</h2>
+      <div class="why-history">
+        <img src="plots/05_why_history.png" alt="Throttle step and T50 response: linear prediction is off by 3 to 4 degrees Rankine for minutes after the step" />
+        <div class="why-text">
+          <div class="why-claim">The engine settles <strong>over minutes</strong>. The baselines only see the current second.</div>
+          <div class="why-claim muted-claim">Same task as the baselines: <span class="mono">W</span> &rarr; <span class="mono">X_s</span>, same score <span class="mono">S_C</span>. Only the input gets longer.</div>
+          <div class="why-models">
+            <div class="why-model"><span class="why-name">CNN</span><span class="why-desc">few dilated conv layers, last ~1 min</span></div>
+            <div class="why-model"><span class="why-name">TCN</span><span class="why-desc">deeper + skip connections, last ~2 min</span></div>
+            <div class="why-model"><span class="why-name">GRU</span><span class="why-desc">running memory over the whole flight <em>(not in the course)</em></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CNN slide goes here (before TCN) once 03b_CNN_tuning has saved its final model -->
+
+    <!-- TCN -->
+    <section class="slide">
+      <h2>Temporal Model: TCN</h2>
+      <div class="facts facts-4">
+        <div class="task-col">
+          <div class="task-label">Input &rarr; Output</div>
+          <div class="task-value">Last 125&nbsp;s of <span class="mono">W</span> &rarr; <span class="mono">X_s</span> now</div>
+          <div class="task-detail">Causal: only the past is used. Predicts all 14 sensors for every second of a 512&nbsp;s chunk at once</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Architecture</div>
+          <div class="task-value">5 dilated residual blocks</div>
+          <div class="task-detail">Each block: 2 causal convolutions (kernel 3) + skip connection. Spacing doubles per block (1, 2, 4, 8, 16), so 10 layers reach 125&nbsp;s back. 32 filters, 32k parameters</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Training</div>
+          <div class="task-value">Healthy cycles &le; 15, MSE loss</div>
+          <div class="task-detail">Fit on cycles &le; 12, early stopping on 13&ndash;15 (train engines). First 124&nbsp;s of each chunk skipped: history still incomplete</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Score</div>
+          <div class="task-value">S<sub>C</sub> = median MSE per cycle</div>
+          <div class="task-detail">Same as the baselines: MSE over 14 sensors per time step &rarr; median over the flight</div>
+        </div>
+      </div>
+      <div class="plots-2 plots-3">
+        <img src="plots/06b_tcn_pr.png" alt="Precision-recall curve of the TCN on validation" />
+        <img src="plots/06b_tcn_val_scores.png" alt="TCN cycle scores on validation with train cutoff" />
+        <img src="plots/06b_tcn_healthy_closeup.png" alt="Measured vs TCN predicted T50 on a healthy validation flight" />
+      </div>
+    </section>
+
+    <!-- GRU (beyond the course) -->
+    <section class="slide">
+      <h2>Temporal Model: GRU <span class="slide-note">(not in the course)</span></h2>
+      <div class="facts facts-4">
+        <div class="task-col">
+          <div class="task-label">Input &rarr; Output</div>
+          <div class="task-value"><span class="mono">W</span> up to now &rarr; <span class="mono">X_s</span> now</div>
+          <div class="task-detail">Reads the flight second by second, causal. Predicts all 14 sensors at every step</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Architecture</div>
+          <div class="task-value">Recurrent memory: GRU (48 units)</div>
+          <div class="task-detail">A hidden state is updated every second; learned gates decide what to keep and what to overwrite, so there is no fixed horizon. Dense layer (32) &rarr; 14 sensors. 10k parameters</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Training</div>
+          <div class="task-value">Healthy cycles &le; 15, MSE loss</div>
+          <div class="task-detail">256&nbsp;s chunks, first 64&nbsp;s skipped as burn-in (memory still empty). Fit on cycles &le; 12, early stopping on 13&ndash;15 (train engines)</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Score</div>
+          <div class="task-value">S<sub>C</sub> = median MSE per cycle</div>
+          <div class="task-detail">Same as the baselines: MSE over 14 sensors per time step &rarr; median over the flight</div>
+        </div>
+      </div>
+      <div class="plots-2 plots-3">
+        <img src="plots/06c_gru_pr.png" alt="Precision-recall curve of the GRU on validation" />
+        <img src="plots/06c_gru_val_scores.png" alt="GRU cycle scores on validation with train cutoff" />
+        <img src="plots/06c_gru_healthy_closeup.png" alt="Measured vs GRU predicted T50 on a healthy validation flight" />
+      </div>
+    </section>
+
+    <!-- Slide 4: Temporal Models (CNN, TCN, GRU) -->
+    <section class="slide">
+      <h2>Temporal Models (CNN, TCN, GRU)</h2>
+      <div class="info-line">
+        <strong>CNN:</strong> fixed local window &middot;
+        <strong>TCN:</strong> dilated causal history &middot;
+        <strong>GRU:</strong> recurrent hidden state across time
+      </div>
+      <div class="info-line"><strong>Cycle Score S<sub>C</sub></strong> = per-cycle median of the step-wise MSE across all 14 sensors.</div>
+      <div class="plot-stage">
+        <img src="plots/05_val_temporal_models.png" alt="CNN, TCN, and GRU validation cycle scores" />
+      </div>
+    </section>
+
+    <!-- Slide 5: Model Comparison on Test Unit 11 -->
+    <section class="slide">
+      <h2>Model Comparison (Test Unit 11, Fc = 3)</h2>
+      <div class="comp-layout">
+        <table class="pr-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>PR-AUC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="best"><td>GRU</td><td>0.955</td></tr>
+            <tr><td>PCA</td><td>0.951</td></tr>
+            <tr><td>CNN</td><td>0.948</td></tr>
+            <tr><td>TCN</td><td>0.937</td></tr>
+            <tr><td>Linear</td><td>0.845</td></tr>
+          </tbody>
+        </table>
+        <div class="plot-stage">
+          <img src="plots/07_test_u11_comparison.png" alt="Precision-Recall Curve and Cycle Score comparison on Unit 11" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Setting a Threshold on Validation -->
+    <section class="slide">
+      <h2>Setting a Threshold on Validation (GRU)</h2>
+      <div class="info-line">Calibrated on healthy validation cycles (<span class="mono">&le; 20</span>): <span class="mono">p99</span> vs. <span class="mono">1.5 &times; max</span> &amp; 5-cycle rolling median.</div>
+      <div class="plot-stage">
+        <img src="plots/08_val_thresholds_gru.png" alt="Validation threshold calibration on Cycle Score S_C and 5-cycle rolling median" />
+      </div>
+    </section>
+
+    <!-- Slide 7: Threshold Evaluation on Single Test Unit (Fc = 3) — No extra text -->
+    <section class="slide">
+      <h2>Threshold Evaluation on Test (Unit 11, Fc = 3)</h2>
+      <div class="plot-stage">
+        <img src="plots/09_test_fc3_threshold_gru.png" alt="Healthy vs. degraded histogram and cycle trajectory on Unit 11 (Fc = 3)" />
+      </div>
+    </section>
+
+    <!-- Slide 8: Domain Shift on Test (Fc = 2 vs. Fc = 1) -->
+    <section class="slide">
+      <h2>Domain Shift on Test (Fc = 2 vs. Fc = 1)</h2>
+      <div class="info-line"><strong>Domain Shift:</strong> <span class="mono">Fc = 3</span> calibration transfers to <span class="mono">Fc = 2</span> (medium flights), while healthy scores shift upward on <span class="mono">Fc = 1</span> (short flights).</div>
+      <div class="plot-stage">
+        <img src="plots/10_domain_shift_fc1_fc2.png" alt="Domain shift comparison between Test Unit 15 (Fc=2) and Unit 14 (Fc=1)" />
+      </div>
+    </section>
+
+    <!-- Slide 9: Fault Isolation (Lecture style) -->
+    <section class="slide">
+      <h2>Fault Isolation via Standardized Residuals |z| (GRU, Unit 11)</h2>
+      <div class="fi-layout">
+        <div class="fi-left">
+          <img src="plots/11a_fault_isolation_residuals.png" alt="Four GRU residual trajectories |z| = |r| / sigma_healthy on Unit 11" />
+        </div>
+        <div class="fi-right">
+          <div class="fi-top">
+            <img src="plots/11b_fault_isolation_bars.png" alt="All-sensor fault isolation ranking by Mean |z|" />
+          </div>
+          <div class="fi-bottom">
+            <img src="plots/components.png" alt="Turbofan engine components and sensor locations" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      let idx = 0;
+
+      function show(i) {
+        idx = Math.max(0, Math.min(slides.length - 1, i));
+        slides.forEach((s, k) => s.classList.toggle("active", k === idx));
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) {
+          e.preventDefault();
+          show(idx + 1);
+        } else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) {
+          e.preventDefault();
+          show(idx - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          show(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          show(slides.length - 1);
+        } else if (e.key === "f" || e.key === "F") {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.();
+          } else {
+            document.exitFullscreen?.();
+          }
+        }
+      });
+
+      show(0);
+    })();
+  </script>
+</body>
+</html>
