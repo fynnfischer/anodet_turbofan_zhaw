@@ -3,7 +3,7 @@
   "input_mode": "windowed_regression",
   "window_len": 32,
   "overlap": 16,
-  "healthy_max_cycle": 20,
+  "healthy_max_cycle": 15,
   "features": [
     "alt",
     "Mach",
@@ -26,6 +26,6 @@
     "Nc",
     "Wf"
   ],
-  "tau": 2.8032949558109976e-05,
+  "tau": 1.2862516996392515e-05,
   "artifact_file": "model.keras"
 }

@@ -408,10 +408,230 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
+    /* CNN slide: all tuning decisions as one small strip above the model plots */
+    .tuning-strip {
+      flex: 0 0 auto;
+    }
+
+    .slide .tuning-strip img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      max-height: 30vh;
+      object-fit: contain;
+    }
+
     .slide-note {
       font-size: 0.6em;
       font-weight: 500;
       color: var(--muted);
+    }
+
+    /* Anomaly score slide */
+    .score-plot {
+      flex: 0 0 auto;
+      margin-top: auto;
+    }
+
+    .score-plot img {
+      max-height: 44vh;
+      max-width: 100%;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .score-steps {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr);
+      align-items: stretch;
+      margin-top: 4vh;
+    }
+
+    .score-step {
+      border-left: 4px solid var(--navy);
+      padding-left: 16px;
+    }
+
+    .score-formula {
+      font-size: clamp(20px, 1.75vw, 31px);
+      color: var(--ink);
+      margin: 0.8vh 0;
+    }
+
+    .score-formula math {
+      font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", serif;
+      margin: 0;
+      display: inline math;
+    }
+
+    .score-arrow {
+      align-self: center;
+      font-size: clamp(20px, 1.7vw, 30px);
+      color: var(--navy);
+      text-align: center;
+    }
+
+    .score-note {
+      margin-top: 3.5vh;
+      margin-bottom: auto;
+      font-size: clamp(15px, 1.25vw, 21px);
+      color: var(--ink);
+    }
+
+    /* AP ranking next to the all-models plots */
+    .plots-2.plots-rank {
+      grid-template-columns: 3.4fr 5.6fr 7.4fr;
+      gap: 2.4vw;
+    }
+
+    .ranking {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6vh;
+    }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 1.2em 1fr auto;
+      grid-template-rows: auto auto;
+      column-gap: 8px;
+      row-gap: 4px;
+      align-items: baseline;
+      font-size: clamp(14px, 1.2vw, 20px);
+    }
+
+    .rank-pos {
+      color: var(--muted);
+    }
+
+    .rank-name {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .rank-ap {
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .rank-bar {
+      grid-column: 2 / 4;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .rank-bar span {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .rank-note {
+      font-size: clamp(11px, 0.85vw, 14px);
+      color: var(--muted);
+    }
+
+    /* Smoothing + threshold slide */
+    .sm-grid {
+      flex: 0 0 auto;
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 5.2fr 5fr 6.2fr;
+      gap: 1.6vw;
+      align-items: center;
+    }
+
+    .sm-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2vh;
+    }
+
+    .sm-grid img {
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .sm-grid > img {
+      max-height: 58vh;
+    }
+
+    .sm-left img {
+      max-height: 28vh;
+    }
+
+    .sm-note {
+      margin-top: 3vh;
+      margin-bottom: auto;
+      font-size: clamp(14px, 1.15vw, 19px);
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Domain adaptation slide: compact row of the four adaptation levels */
+    .facts.da-steps {
+      padding: 1vh 0 0;
+    }
+
+    .facts.da-steps .task-value {
+      font-size: clamp(15px, 1.25vw, 21px);
+    }
+
+    .facts.da-steps .task-detail {
+      font-size: clamp(12px, 0.95vw, 16px);
+      margin-top: 3px;
+    }
+
+    .plots-2.plots-rank.da-rank {
+      grid-template-columns: 4.2fr 7.4fr 5.6fr;
+      gap: 1.8vw;
+    }
+
+    .da-rank .res-table th,
+    .da-rank .res-table td {
+      white-space: nowrap;
+    }
+
+    /* Final results table */
+    .res-table {
+      border-collapse: collapse;
+      font-size: clamp(13px, 1.05vw, 18px);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .res-table th {
+      font-weight: 600;
+      color: var(--muted);
+      text-align: right;
+      padding: 0 0 0.8vh 0.8vw;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .res-table td {
+      text-align: right;
+      padding: 0.9vh 0 0.9vh 0.8vw;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .res-table th:first-child,
+    .res-table td:first-child {
+      text-align: left;
+      padding-left: 0;
+      font-weight: 600;
+    }
+
+    .res-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 7px;
     }
 
     /* Next: temporal models slide */
@@ -655,6 +875,34 @@
       </div>
     </section>
 
+    <!-- Anomaly score: per-sensor residuals -> MSE per second -> median per cycle -->
+    <section class="slide">
+      <h2>Anomaly Score</h2>
+      <div class="score-plot">
+        <img src="plots/03c_residuals_per_sensor.png" alt="Mean residual per cycle for all 14 sensors on validation units 2 and 16: some drift up, some drift down after the fault" />
+      </div>
+      <div class="score-steps">
+        <div class="score-step">
+          <div class="task-label">1 &middot; Residual per sensor</div>
+          <div class="score-formula"><math displaystyle="true"><msub><mi>r</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>&minus;</mo><msub><mover accent="true"><mi>x</mi><mo>&#x2C6;</mo></mover><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow></msub></math></div>
+          <div class="task-detail">measured &minus; predicted, 14 sensors, every second</div>
+        </div>
+        <div class="score-arrow">&rarr;</div>
+        <div class="score-step">
+          <div class="task-label">2 &middot; MSE per second</div>
+          <div class="score-formula"><math displaystyle="true"><msub><mi>e</mi><mi>t</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>14</mn></mfrac><munderover><mo>&sum;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>14</mn></munderover><msubsup><mi>r</mi><mrow><mi>t</mi><mo>,</mo><mi>i</mi></mrow><mn>2</mn></msubsup></math></div>
+          <div class="task-detail">one error per time step over all sensors</div>
+        </div>
+        <div class="score-arrow">&rarr;</div>
+        <div class="score-step">
+          <div class="task-label">3 &middot; Cycle score</div>
+          <div class="score-formula"><math displaystyle="true"><msub><mi>S</mi><mi>C</mi></msub><mo>=</mo><munder><mo lspace="0" movablelimits="false">median</mo><mi>t</mi></munder><mspace width="0.2em"></mspace><msub><mi>e</mi><mi>t</mi></msub></math></div>
+          <div class="task-detail">one score per flight, robust to short spikes</div>
+        </div>
+      </div>
+      <div class="score-note">The residuals are squared because the sensors drift in opposite directions: T48 and T50 go up, Nc and P40 go down. A plain average would let them partly cancel out.</div>
+    </section>
+
     <!-- Linear regression baseline -->
     <section class="slide">
       <h2>Baseline: Linear Regression</h2>
@@ -749,7 +997,19 @@
       </div>
     </section>
 
-    <!-- CNN slide goes here (before TCN) once 03b_CNN_tuning has saved its final model -->
+    <!-- CNN: systematic tuning (03b_CNN_tuning) + the same 3 plots as TCN / GRU -->
+    <section class="slide">
+      <h2>Temporal Model: CNN <span class="slide-note">(systematically tuned)</span></h2>
+      <div class="info-line"><strong>Tuning:</strong> one design decision at a time, every option trained with 3 seeds, chosen by mean validation AP &plusmn; std &middot; baseline = CNN from the first version</div>
+      <div class="tuning-strip">
+        <img src="plots/06a_cnn_tuning.png" alt="Validation AP of every option per design decision: window, kernel size x depth, window re-check, filters, dropout, batch norm, weight decay" />
+      </div>
+      <div class="plots-2 plots-3">
+        <img src="plots/06a_cnn_pr.png" alt="Precision-recall curve of the tuned CNN and the baseline CNN on validation" />
+        <img src="plots/06a_cnn_val_scores.png" alt="Tuned CNN cycle scores on validation with train cutoff" />
+        <img src="plots/06a_cnn_healthy_closeup.png" alt="Measured vs tuned CNN predicted T50 on a healthy validation flight" />
+      </div>
+    </section>
 
     <!-- TCN -->
     <section class="slide">
@@ -815,77 +1075,109 @@
       </div>
     </section>
 
-    <!-- Slide 4: Temporal Models (CNN, TCN, GRU) -->
-    <section class="slide">
-      <h2>Temporal Models (CNN, TCN, GRU)</h2>
-      <div class="info-line">
-        <strong>CNN:</strong> fixed local window &middot;
-        <strong>TCN:</strong> dilated causal history &middot;
-        <strong>GRU:</strong> recurrent hidden state across time
+    <!-- All models on validation (U2, U16); test U11 is kept for the final evaluation -->
+    <section class="slide stacked">
+      <h2>All Models on Validation (U2, U16)</h2>
+      <div class="plots-2 plots-rank">
+        <div class="ranking">
+          <div class="task-label">Ranking by PR-AUC</div>
+          <div class="rank-row">
+            <span class="rank-pos">1</span><span class="rank-name">CNN</span><span class="rank-ap">0.963</span>
+            <span class="rank-bar"><span style="width:83%; background:#2b6cb0"></span></span>
+          </div>
+          <div class="rank-row">
+            <span class="rank-pos">2</span><span class="rank-name">TCN</span><span class="rank-ap">0.922</span>
+            <span class="rank-bar"><span style="width:65%; background:#7b4ea3"></span></span>
+          </div>
+          <div class="rank-row">
+            <span class="rank-pos">3</span><span class="rank-name">PCA</span><span class="rank-ap">0.920</span>
+            <span class="rank-bar"><span style="width:64%; background:#d97706"></span></span>
+          </div>
+          <div class="rank-row">
+            <span class="rank-pos">4</span><span class="rank-name">GRU</span><span class="rank-ap">0.903</span>
+            <span class="rank-bar"><span style="width:56%; background:#2e8b57"></span></span>
+          </div>
+          <div class="rank-row">
+            <span class="rank-pos">5</span><span class="rank-name">Linear</span><span class="rank-ap">0.821</span>
+            <span class="rank-bar"><span style="width:19%; background:#8c96a0"></span></span>
+          </div>
+          <div class="rank-note">bar: gain over random (0.78)</div>
+        </div>
+        <img src="plots/07_all_models_val_pr.png" alt="Precision-recall curves of all five models on the validation units" />
+        <img src="plots/07_all_models_val_scores.png" alt="Cycle scores of all five models on validation units 2 and 16 relative to their healthy level" />
       </div>
-      <div class="info-line"><strong>Cycle Score S<sub>C</sub></strong> = per-cycle median of the step-wise MSE across all 14 sensors.</div>
-      <div class="plot-stage">
-        <img src="plots/05_val_temporal_models.png" alt="CNN, TCN, and GRU validation cycle scores" />
-      </div>
-    </section>
-
-    <!-- Slide 5: Model Comparison on Test Unit 11 -->
-    <section class="slide">
-      <h2>Model Comparison (Test Unit 11, Fc = 3)</h2>
-      <div class="comp-layout">
-        <table class="pr-table">
-          <thead>
-            <tr>
-              <th>Model</th>
-              <th>PR-AUC</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="best"><td>GRU</td><td>0.955</td></tr>
-            <tr><td>PCA</td><td>0.951</td></tr>
-            <tr><td>CNN</td><td>0.948</td></tr>
-            <tr><td>TCN</td><td>0.937</td></tr>
-            <tr><td>Linear</td><td>0.845</td></tr>
-          </tbody>
-        </table>
-        <div class="plot-stage">
-          <img src="plots/07_test_u11_comparison.png" alt="Precision-Recall Curve and Cycle Score comparison on Unit 11" />
+      <div class="facts findings">
+        <div class="task-col">
+          <div class="task-label">CNN is clearly best</div>
+          <div class="task-detail">PR-AUC 0.963, the others 0.92 or lower. Its score pulls away from the rest about 15 cycles after the onset and ends ~250&times; above the healthy level.</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">TCN and GRU only match PCA</div>
+          <div class="task-detail">They follow throttle changes better, but single healthy flights still jump to 3&ndash;6&times; the normal level.</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Early faults still overlap</div>
+          <div class="task-detail">In the first 15 faulty cycles all scores mostly stay in the healthy range. Next: smoothing over several cycles for all models.</div>
         </div>
       </div>
     </section>
 
-    <!-- Slide 6: Setting a Threshold on Validation -->
+    <!-- Smoothing (H = 8) + threshold, CNN only (best model), validation U2 / U16 -->
     <section class="slide">
-      <h2>Setting a Threshold on Validation (GRU)</h2>
-      <div class="info-line">Calibrated on healthy validation cycles (<span class="mono">&le; 20</span>): <span class="mono">p99</span> vs. <span class="mono">1.5 &times; max</span> &amp; 5-cycle rolling median.</div>
-      <div class="plot-stage">
-        <img src="plots/08_val_thresholds_gru.png" alt="Validation threshold calibration on Cycle Score S_C and 5-cycle rolling median" />
+      <h2>Smoothing &amp; Threshold (CNN)</h2>
+      <div class="sm-grid">
+        <div class="sm-left">
+          <img src="plots/08a_cnn_smoothing_tuning.png" alt="Validation AP for smoothing windows H from 1 to 12 cycles, H = 8 chosen" />
+          <img src="plots/08b_cnn_smoothing_before_after.png" alt="Raw and smoothed cycle scores of validation units 2 and 16" />
+        </div>
+        <img src="plots/08c_cnn_score_histogram.png" alt="Histogram of smoothed cycle scores, cycles up to 15 vs later cycles, with both thresholds" />
+        <img src="plots/08d_cnn_thresholds.png" alt="Smoothed cycle scores of validation units 2 and 16 with the p99 and 1.5 times max thresholds" />
+      </div>
+      <div class="sm-note">We smooth over the last 8 cycles and set the threshold to 1.5&nbsp;&times; the highest healthy score (cycle &le; 15, no labels).
+        This gives no false alarms on validation. The alarm comes later (U16 cycle 31, U2 cycle 43), but we can accept that: once the degradation starts it grows exponentially.</div>
+    </section>
+
+    <!-- Final evaluation on test U11: smoothing H = 8 + per-model threshold 1.5 x healthy max (from validation) -->
+    <section class="slide stacked">
+      <h2>Final Evaluation on Test (Unit 11, <span class="mono">Fc = 3</span>)</h2>
+      <div class="plots-2 plots-rank">
+        <div class="ranking">
+          <div class="task-label">Results (onset: cycle 19)</div>
+          <table class="res-table">
+            <tr><th>Model</th><th>PR-AUC</th><th>Alarm</th><th>Recall</th></tr>
+            <tr><td><span class="res-dot" style="background:#2b6cb0"></span>CNN</td><td>0.979</td><td>28</td><td>0.78</td></tr>
+            <tr><td><span class="res-dot" style="background:#7b4ea3"></span>TCN</td><td>0.956</td><td>45</td><td>0.37</td></tr>
+            <tr><td><span class="res-dot" style="background:#d97706"></span>PCA</td><td>1.000</td><td>48</td><td>0.29</td></tr>
+            <tr><td><span class="res-dot" style="background:#2e8b57"></span>GRU</td><td>0.949</td><td>48</td><td>0.29</td></tr>
+            <tr><td><span class="res-dot" style="background:#8c96a0"></span>Linear</td><td>0.806</td><td>59</td><td>0.02</td></tr>
+          </table>
+          <div class="rank-note">Alarm: first cycle above &tau;. No false alarms for any model.</div>
+        </div>
+        <img src="plots/09_final_test_pr.png" alt="Precision-recall curves of all five models on test unit 11 after smoothing" />
+        <img src="plots/09_final_test_scores.png" alt="Smoothed scores of all five models on test unit 11 divided by their threshold" />
+      </div>
+      <div class="facts findings">
+        <div class="task-col">
+          <div class="task-label">CNN raises the alarm first</div>
+          <div class="task-detail">Cycle 28, nine cycles after the onset. The other models need until cycle 45 or later.</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">PR-AUC is not everything</div>
+          <div class="task-detail">PCA ranks every cycle correctly (1.000), but its score rises so little that it only crosses &tau; at cycle 48.</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Thresholds hold on new data</div>
+          <div class="task-detail">Set on validation only (1.5&nbsp;&times; healthy max, smoothing over 8 cycles) and no false alarm on the test engine.</div>
+        </div>
       </div>
     </section>
 
-    <!-- Slide 7: Threshold Evaluation on Single Test Unit (Fc = 3) — No extra text -->
+    <!-- Fault isolation (lecture style) -->
     <section class="slide">
-      <h2>Threshold Evaluation on Test (Unit 11, Fc = 3)</h2>
-      <div class="plot-stage">
-        <img src="plots/09_test_fc3_threshold_gru.png" alt="Healthy vs. degraded histogram and cycle trajectory on Unit 11 (Fc = 3)" />
-      </div>
-    </section>
-
-    <!-- Slide 8: Domain Shift on Test (Fc = 2 vs. Fc = 1) -->
-    <section class="slide">
-      <h2>Domain Shift on Test (Fc = 2 vs. Fc = 1)</h2>
-      <div class="info-line"><strong>Domain Shift:</strong> <span class="mono">Fc = 3</span> calibration transfers to <span class="mono">Fc = 2</span> (medium flights), while healthy scores shift upward on <span class="mono">Fc = 1</span> (short flights).</div>
-      <div class="plot-stage">
-        <img src="plots/10_domain_shift_fc1_fc2.png" alt="Domain shift comparison between Test Unit 15 (Fc=2) and Unit 14 (Fc=1)" />
-      </div>
-    </section>
-
-    <!-- Slide 9: Fault Isolation (Lecture style) -->
-    <section class="slide">
-      <h2>Fault Isolation via Standardized Residuals |z| (GRU, Unit 11)</h2>
+      <h2>Fault Isolation via Standardized Residuals |z| (CNN, Unit 11)</h2>
       <div class="fi-layout">
         <div class="fi-left">
-          <img src="plots/11a_fault_isolation_residuals.png" alt="Four GRU residual trajectories |z| = |r| / sigma_healthy on Unit 11" />
+          <img src="plots/11a_fault_isolation_residuals.png" alt="Four CNN residual trajectories |z| = |r| / sigma_healthy on Unit 11" />
         </div>
         <div class="fi-right">
           <div class="fi-top">
@@ -894,6 +1186,90 @@
           <div class="fi-bottom">
             <img src="plots/components.png" alt="Turbofan engine components and sensor locations" />
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Domain shift (07_domain_shift.ipynb, sections 2-5): tuned CNN, same detector as the final evaluation -->
+    <section class="slide stacked">
+      <h2>Domain Shift: <span class="mono">Fc = 3</span> &rarr; <span class="mono">Fc = 2</span> and <span class="mono">Fc = 1</span></h2>
+      <div class="info-line"><strong>Setup:</strong> CNN trained on Fc&nbsp;3 only, applied unchanged to the test engines U15 (Fc&nbsp;2) and U14 (Fc&nbsp;1) &middot; same detector as the final evaluation (smoothing over 8 cycles, &tau; = 1.5&nbsp;&times; healthy max)</div>
+      <div class="plots-2 plots-3">
+        <img src="plots/10a_ds_altitude.png" alt="Share of healthy flight time per altitude for Fc 3 training and the three test engines, and the CNN error per altitude band" />
+        <img src="plots/10b_ds_residuals.png" alt="Signed P24 residual over one representative healthy flight of U11, U15 and U14 with the altitude profile" />
+        <img src="plots/10c_ds_scores.png" alt="Smoothed cycle score divided by the threshold for U11, U15 and U14, with alarms on healthy cycles marked" />
+      </div>
+      <div class="facts findings">
+        <div class="task-col">
+          <div class="task-label">Why: Fc 1 flies short and low</div>
+          <div class="task-detail">U14 spends 94% of its flight time at 10&ndash;15k&nbsp;ft, Fc&nbsp;3 only 18&ndash;20% (climb and descent). Same engine physics, different operating conditions: a covariate shift in <span class="mono">W</span>.</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Where: the CNN's weakest regime</div>
+          <div class="task-detail">At 10&ndash;15k&nbsp;ft the error is 2.5&ndash;3.5&times; the healthy level for every engine. U14 is not predicted worse there, it just never leaves it: its residuals are 1.5&times; wider and shifted.</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Effect: false alarms, not missed faults</div>
+          <div class="task-detail">U14: 80% of the healthy cycles above &tau;, from cycle 3 on. U15: only cycles 1 and 3 (smoothing not yet filled). The ranking still works: PR-AUC 0.988 (U14), 0.990 (U15).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Domain adaptation for Fc 1 (07_domain_shift.ipynb, section 6) -->
+    <section class="slide">
+      <h2>Domain Adaptation for <span class="mono">Fc = 1</span> (Unit 14)</h2>
+      <div class="info-line"><strong>Protocol:</strong> adapt with the first 5 healthy U14 flights (like the &ldquo;3 verified July days&rdquo; in the lecture) &middot; score only flights 16&ndash;76 &middot; repeat with flights 6&ndash;10 and 11&ndash;15 &middot; fine-tuning with 3 seeds</div>
+      <div class="facts facts-4 da-steps">
+        <div class="task-col">
+          <div class="task-label">Decision level</div>
+          <div class="task-value">Recalibrate &tau;</div>
+          <div class="task-detail">Same rule (1.5&nbsp;&times; healthy max), now including the 5 target flights. Model unchanged</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Output level</div>
+          <div class="task-value">Linear correction</div>
+          <div class="task-detail">Per sensor <span class="mono">a&middot;f + b</span>, or with the operating point <span class="mono">b&middot;f + A&middot;w + c</span>, fit on the 5 flights</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Feature level</div>
+          <div class="task-value">Latent alignment</div>
+          <div class="task-detail">Map the 64 CNN features of Fc&nbsp;1 onto the Fc&nbsp;3 mean / std (AdaBN idea), no training</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Model level</div>
+          <div class="task-value">Fine-tuning + replay</div>
+          <div class="task-detail">Whole CNN, 8 epochs at lr 10<sup>&minus;4</sup>, Fc&nbsp;1 windows mixed 1:1 with Fc&nbsp;3 windows</div>
+        </div>
+      </div>
+      <div class="plots-2 plots-rank da-rank">
+        <div class="ranking">
+          <div class="task-label">Results (flights 1&ndash;5)</div>
+          <table class="res-table">
+            <tr><th>Method</th><th>False alarms</th><th>Delay</th><th>PR-AUC</th></tr>
+            <tr><td><span class="res-dot" style="background:#8a96a3"></span>None</td><td>75%</td><td>&ndash;</td><td>0.988</td></tr>
+            <tr><td><span class="res-dot" style="background:#16537e"></span>Recal. &tau;</td><td>0%</td><td>12</td><td>0.988</td></tr>
+            <tr><td><span class="res-dot" style="background:#d97706"></span>Linear</td><td>0%</td><td>14</td><td>0.994</td></tr>
+            <tr><td><span class="res-dot" style="background:#e0a96d"></span>Linear + w</td><td>0%</td><td>9</td><td>0.989</td></tr>
+            <tr><td><span class="res-dot" style="background:#7b4ea3"></span>Latent</td><td>5%</td><td>&ndash;</td><td>0.545</td></tr>
+            <tr><td><span class="res-dot" style="background:#c0392b"></span>Fine-tune</td><td>0%</td><td>7&nbsp;&plusmn;&nbsp;5</td><td>1.000</td></tr>
+          </table>
+          <div class="rank-note">Delay: cycles from the onset (36) to the first alarm. U11 in-domain: 9. &ndash; = no usable alarm.</div>
+        </div>
+        <img src="plots/10d_da_scores.png" alt="U14 smoothed score divided by each method's threshold for no adaptation, recalibrated threshold and fine-tuning with three seeds" />
+        <img src="plots/10e_da_robustness.png" alt="False alarms and alarm delay per method for the three adaptation sets" />
+      </div>
+      <div class="facts findings">
+        <div class="task-col">
+          <div class="task-label">Recalibrating the threshold is enough</div>
+          <div class="task-detail">No false alarms for every adaptation set, no change to the model. The price: the alarm comes 12 cycles after the onset (U11: 9).</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Fine-tuning: best case, not robust</div>
+          <div class="task-detail">With flights 1&ndash;5: perfect ranking and the earliest alarm. But it depends on seed and flights (delay 12&ndash;17 with the other sets) and costs Fc&nbsp;3 performance (val PR-AUC 0.977 &rarr; 0.956).</div>
+        </div>
+        <div class="task-col">
+          <div class="task-label">Adaptation must keep the physics</div>
+          <div class="task-detail">Linear corrections are unstable (90% false alarms with flights 6&ndash;10). Latent alignment removes the operating point itself and fails. Fc&nbsp;2 needs no adaptation.</div>
         </div>
       </div>
     </section>
