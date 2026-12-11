@@ -15,6 +15,7 @@
       --red: #c0392b;
       --green: #2e8b57;
       --border: #dce4ec;
+      --box: #f1f4f7;
     }
 
     * {
@@ -255,8 +256,9 @@
 
     .reason-text {
       flex: 0 0 auto;
-      border-left: 4px solid var(--navy);
-      padding-left: 14px;
+      background: var(--box);
+      border-radius: 10px;
+      padding: 12px 16px;
     }
 
     .reason-title {
@@ -276,10 +278,6 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 14px;
-    }
-
-    .reason-plots.two {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .reason-plots img {
@@ -318,8 +316,9 @@
     }
 
     .task-col {
-      border-left: 4px solid var(--navy);
-      padding-left: 16px;
+      background: var(--box);
+      border-radius: 10px;
+      padding: 12px 16px;
     }
 
     .task-label {
@@ -449,8 +448,9 @@
     }
 
     .score-step {
-      border-left: 4px solid var(--navy);
-      padding-left: 16px;
+      background: var(--box);
+      border-radius: 10px;
+      padding: 12px 16px;
     }
 
     .score-formula {
@@ -470,6 +470,15 @@
       font-size: clamp(20px, 1.7vw, 30px);
       color: var(--navy);
       text-align: center;
+    }
+
+    .task-note {
+      font-size: clamp(15px, 1.25vw, 21px);
+      color: var(--muted);
+    }
+
+    .task-note strong {
+      color: var(--navy);
     }
 
     .score-note {
@@ -833,9 +842,8 @@
             <div class="reason-title">True health state <span class="mono">hs</span></div>
             <div class="reason-sub">&rarr; evaluate against real labels (test only)</div>
           </div>
-          <div class="reason-plots two">
+          <div class="reason-plots">
             <img src="plots/01_test_rul_hs.png" alt="Remaining Useful Life and Health State" />
-            <img src="plots/02_test_theta.png" alt="Component health modifiers theta" />
           </div>
         </div>
       </div>
@@ -863,6 +871,7 @@
             <div class="task-value"><span class="mono">Fc = 3</span> (long flights)</div>
           </div>
         </div>
+        <div class="task-note"><strong>Note:</strong> false alarms are very expensive (unnecessary engine inspections), so we want as few false positives as possible.</div>
       </div>
     </section>
 
@@ -903,80 +912,29 @@
       <div class="score-note">The residuals are squared because the sensors drift in opposite directions: T48 and T50 go up, Nc and P40 go down. A plain average would let them partly cancel out.</div>
     </section>
 
-    <!-- Linear regression baseline -->
+    <!-- Baselines: linear regression + PCA, compared on validation (U2, U16) -->
     <section class="slide">
-      <h2>Baseline: Linear Regression</h2>
+      <h2>Baselines: Linear Regression &amp; PCA <span class="slide-note">(validation U2, U16)</span></h2>
       <div class="facts">
         <div class="task-col">
-          <div class="task-label">Model</div>
-          <div class="task-value">Flight conditions <span class="mono">W</span> &rarr; sensors <span class="mono">X_s</span></div>
-          <div class="task-detail">4 inputs (alt, Mach, TRA, T2) predict 14 sensors, one time step at a time</div>
+          <div class="task-label">Linear Regression</div>
+          <div class="task-value"><span class="mono">W</span> &rarr; <span class="mono">X_s</span> &middot; PR-AUC 0.821</div>
+          <div class="task-detail">4 inputs predict 14 sensors per time step</div>
         </div>
         <div class="task-col">
-          <div class="task-label">Trained on</div>
-          <div class="task-value">Healthy cycles &le; 15</div>
-          <div class="task-detail">4 train engines, ~720k time steps (1&nbsp;Hz), no labels</div>
+          <div class="task-label">PCA Reconstruction</div>
+          <div class="task-value"><span class="mono">[W, X_s]</span> &rarr; 5 comp. &middot; PR-AUC 0.920</div>
+          <div class="task-detail">18 features, 99.9% of healthy variance</div>
         </div>
         <div class="task-col">
-          <div class="task-label">Score</div>
-          <div class="task-value">S<sub>C</sub> = median MSE per cycle</div>
-          <div class="task-detail">residual = measured &minus; predicted &rarr; MSE over 14 sensors per time step &rarr; median over the flight</div>
+          <div class="task-label">Both</div>
+          <div class="task-value">Miss early degradation</div>
+          <div class="task-detail">Scores stay at the healthy level for ~15 cycles after the onset</div>
         </div>
       </div>
-      <div class="plots-2 plots-3">
-        <img src="plots/04a_linear_pr.png" alt="Precision-recall curve of linear regression on validation" />
-        <img src="plots/04a_linear_val_scores.png" alt="Linear regression cycle scores on validation with train cutoff" />
-        <img src="plots/04a_linear_healthy_closeup.png" alt="Measured vs linear regression predicted T50 on a healthy validation flight" />
-      </div>
-    </section>
-
-    <!-- PCA baseline -->
-    <section class="slide">
-      <h2>Baseline: PCA Reconstruction</h2>
-      <div class="facts">
-        <div class="task-col">
-          <div class="task-label">Model</div>
-          <div class="task-value"><span class="mono">[W, X_s]</span> &rarr; 5 components &rarr; <span class="mono">[W, X_s]</span></div>
-          <div class="task-detail">18 features compressed to 5 principal components and reconstructed (99.9% of healthy variance)</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">Trained on</div>
-          <div class="task-value">Healthy cycles &le; 15</div>
-          <div class="task-detail">4 train engines, ~720k time steps (1&nbsp;Hz), no labels</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">Score</div>
-          <div class="task-value">S<sub>C</sub> = median MSE per cycle</div>
-          <div class="task-detail">residual = input &minus; reconstruction &rarr; MSE over 18 features per time step &rarr; median over the flight</div>
-        </div>
-      </div>
-      <div class="plots-2 plots-3">
-        <img src="plots/04c_pca_pr.png" alt="Precision-recall curve of PCA on validation" />
-        <img src="plots/04c_pca_val_scores.png" alt="PCA cycle scores on validation with train cutoff" />
-        <img src="plots/04c_pca_healthy_closeup.png" alt="Measured vs PCA predicted T50 on a healthy validation flight" />
-      </div>
-    </section>
-
-    <!-- Both baselines on test Unit 11 + where they fail -->
-    <section class="slide stacked">
-      <h2>Baselines on Test (Unit 11, <span class="mono">Fc = 3</span>)</h2>
       <div class="plots-2">
-        <img src="plots/04e_baselines_test_pr.png" alt="Precision-recall curves of linear regression and PCA on test unit 11" />
-        <img src="plots/04e_baselines_test_scores.png" alt="Cycle scores of linear regression and PCA on test unit 11 relative to healthy level" />
-      </div>
-      <div class="facts findings">
-        <div class="task-col">
-          <div class="task-label">Early degradation is missed</div>
-          <div class="task-detail">Both scores stay at the healthy level for ~15 cycles after the onset. Linear only leaves its healthy range at cycle 56.</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">Noisy flight-to-flight scores</div>
-          <div class="task-detail">Single healthy flights jump to ~3&times; the healthy median and overlap with early faults.</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">No flight history</div>
-          <div class="task-detail">Both models score each time step on its own. PCA also reconstructs the known <span class="mono">W</span> (21% of its healthy error). Next: temporal models predicting <span class="mono">X_s</span>.</div>
-        </div>
+        <img src="plots/04e_baselines_val_pr.png" alt="Precision-recall curves of linear regression and PCA on validation" />
+        <img src="plots/04e_baselines_val_scores.png" alt="Cycle scores of linear regression and PCA on validation units 2 and 16 relative to healthy level" />
       </div>
     </section>
 
