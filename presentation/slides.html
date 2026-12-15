@@ -378,6 +378,11 @@
       gap: 14px;
     }
 
+    .plots-2.plots-baselines {
+      grid-template-columns: 5.2fr 9.2fr;
+      gap: 18px;
+    }
+
     /* Domain shift slide: operating-condition histograms (2 x 2), residuals on one flight (2 x 3), score plot */
     .plots-2.ds-cond {
       grid-template-columns: 7.4fr 7.4fr 5.6fr;
@@ -758,30 +763,17 @@
       background: var(--navy-soft);
     }
 
-    /* Slide 9: Fault isolation */
+    /* Slide 14: Fault isolation (trajectories + bars on left | schematic + theta + paper link on right) */
     .fi-layout {
       flex: 1 1 auto;
       min-height: 0;
       display: grid;
-      grid-template-columns: 1.02fr 1fr;
-      gap: 16px;
+      grid-template-columns: 1.0fr 1.06fr;
+      gap: 18px;
       align-items: stretch;
     }
 
-    .fi-left {
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .fi-left img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
+    .fi-left,
     .fi-right {
       min-height: 0;
       display: flex;
@@ -789,28 +781,72 @@
       gap: 10px;
     }
 
-    .fi-top {
-      flex: 1.12 1 0;
+    .fi-panel,
+    .fi-schema,
+    .fi-theta {
       min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .fi-bottom {
-      flex: 0.88 1 0;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .fi-panel {
+      flex: 1 1 0;
     }
 
-    .fi-top img,
-    .fi-bottom img {
+    .fi-schema {
+      flex: 1.04 1 0;
+    }
+
+    .fi-bottom-row {
+      flex: 0.96 1 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .fi-theta {
+      height: 100%;
+    }
+
+    .fi-panel img,
+    .fi-schema img,
+    .fi-theta img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
+    }
+
+    .fi-panel img {
+      max-height: 39vh;
+    }
+
+    .fi-schema img {
+      max-height: 41vh;
+    }
+
+    .fi-theta img {
+      max-height: 38vh;
+    }
+
+    .fi-note-box {
+      align-self: center;
+    }
+
+    .fi-note-box .task-detail {
+      font-size: clamp(13px, 1.02vw, 16px);
+      color: var(--ink);
+      line-height: 1.42;
+      margin-top: 6px;
+    }
+
+    .fi-note-box a {
+      color: var(--navy);
+      font-weight: 600;
+      text-decoration: underline;
     }
 
     @media print {
@@ -947,9 +983,9 @@
           <div class="task-detail">Scores stay at the healthy level for ~15 cycles after the onset</div>
         </div>
       </div>
-      <div class="plots-2">
+      <div class="plots-2 plots-baselines">
         <img src="plots/04e_baselines_val_pr.png" alt="Precision-recall curves of linear regression and PCA on validation" />
-        <img src="plots/04e_baselines_val_scores.png" alt="Cycle scores of linear regression and PCA on validation units 2 and 16 relative to healthy level" />
+        <img src="plots/04e_baselines_val_scores.png" alt="Normalized log cycle scores of linear regression and PCA on validation units 2 and 16 with train cutoff" />
       </div>
     </section>
 
@@ -1147,17 +1183,31 @@
 
     <!-- Fault isolation (lecture style) -->
     <section class="slide">
-      <h2>Fault Isolation via Standardized Residuals |z| (CNN, Unit 11)</h2>
+      <h2>Fault Isolation via Standardized Residuals |r| / &sigma;<sub>healthy</sub> (CNN, Unit 11)</h2>
       <div class="fi-layout">
         <div class="fi-left">
-          <img src="plots/11a_fault_isolation_residuals.png" alt="Four CNN residual trajectories |z| = |r| / sigma_healthy on Unit 11" />
+          <div class="fi-panel">
+            <img src="plots/11a_fault_isolation_residuals.png" alt="Standardized CNN residual trajectories |r| / sigma_healthy for T48, T50, Wf, P24, P21, and Nf on Unit 11" />
+          </div>
+          <div class="fi-panel">
+            <img src="plots/11b_fault_isolation_bars.png" alt="All-sensor fault isolation ranking by mean(|r| / sigma_healthy) over the last 10 cycles" />
+          </div>
         </div>
         <div class="fi-right">
-          <div class="fi-top">
-            <img src="plots/11b_fault_isolation_bars.png" alt="All-sensor fault isolation ranking by Mean |z|" />
-          </div>
-          <div class="fi-bottom">
+          <div class="fi-schema">
             <img src="plots/components.png" alt="Turbofan engine components and sensor locations" />
+          </div>
+          <div class="fi-bottom-row">
+            <div class="fi-theta">
+              <img src="plots/02_test_theta.png" alt="True component degradation modifiers theta (HPT_eff_mod, LPT_eff_mod, LPT_flow_mod)" />
+            </div>
+            <div class="task-col fi-note-box">
+              <div class="task-label">N-CMAPSS DS02 &middot; Sensor&ndash;Fault Link</div>
+              <div class="task-detail">
+                <strong>T48</strong> (HPT outlet) &amp; <strong>T50</strong> (LPT outlet) deviate most, matching DS02&rsquo;s imposed <strong>HPT/LPT</strong> faults (&theta;).<br />
+                <a href="https://doi.org/10.3390/data6010005" target="_blank" rel="noopener">Arias Chao et&nbsp;al. (2021), Tables&nbsp;2 &amp; 5</a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
