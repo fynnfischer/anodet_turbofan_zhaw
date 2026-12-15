@@ -30,7 +30,9 @@ Other files:
 - [`src/pipeline.py`](src/pipeline.py): shared helpers (data loading, cycle scoring, residual prediction for all model types, saving/loading models)
 - [`models/`](models/): saved models with `config.json` (incl. `tau`); [`cnn_tuned/tuning_log.csv`](models/cnn_tuned/tuning_log.csv) holds all tuning runs
 - [`presentation/`](presentation/): slides ([`slides.pdf`](presentation/slides.pdf)) and plots
-- [`docs/`](docs/): Quarto notes
+- [`docs/`](docs/): reference material
+  - [`turbofan_dataset.pdf`](docs/turbofan_dataset.pdf): N-CMAPSS data descriptor paper (Arias Chao et al.)
+  - [`lnw1_pres.pdf`](docs/lnw1_pres.pdf): initial assignment presentation (3 November 2026)
 - [`03b_CNN_tuning_run1.ipynb`](notebooks/03b_CNN_tuning_run1.ipynb): first tuning run (kept for reference)
 - [`data_loader.ipynb`](notebooks/data_loader.ipynb), [`data_exploration.ipynb`](notebooks/data_exploration.ipynb): early lab notebooks, not part of the final pipeline
 
