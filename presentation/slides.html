@@ -850,7 +850,11 @@
     }
 
     @media print {
-      @page { size: landscape; margin: 0; }
+      @page { size: 16in 9in; margin: 0; }
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
       html, body { overflow: visible; height: auto; }
       .deck { width: auto; height: auto; }
       .slide {
@@ -859,6 +863,10 @@
         page-break-after: always;
         break-after: page;
         height: 100vh;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
     }
   </style>
