@@ -1,62 +1,48 @@
 # ANODET Turbofan
 
-Anomaly detection on NASA N-CMAPSS **DS02** (simulated turbofan engines).
+Anomaly detection on NASA N-CMAPSS **DS02** (simulated turbofan engines). Models learn healthy engine behaviour (`W → X_s`) and flag degradation through large residuals.
 
-## Setup
+- **Train / val:** units 5, 10, 18, 20 / 2, 16, all flight class Fc 3, no labels used for fitting
+- **Test:** unit 11 (Fc 3, in-domain), unit 15 (Fc 2) and unit 14 (Fc 1) for domain shift
+- **Cycle score:** median residual MSE per flight, threshold `tau` from healthy val cycles
+
+## Where is what
+
+| Topic | Notebook |
+|---|---|
+| Data download, split, scaling | [`data_loader_full.ipynb`](notebooks/data_loader_full.ipynb) |
+| Data exploration | [`updated_eda.ipynb`](notebooks/updated_eda.ipynb), [`test_labels_overview.ipynb`](notebooks/test_labels_overview.ipynb) |
+| Baseline 1: linear regression | [`01_baseline_linear.ipynb`](notebooks/01_baseline_linear.ipynb) |
+| Baseline 2: PCA reconstruction | [`02_baseline_pca.ipynb`](notebooks/02_baseline_pca.ipynb) |
+| CNN | [`03_CNN.ipynb`](notebooks/03_CNN.ipynb) |
+| CNN tuning (window, kernel/depth, width, dropout, BN, weight decay, smoothing) | [`03b_CNN_tuning.ipynb`](notebooks/03b_CNN_tuning.ipynb) |
+| TCN | [`04_TCN.ipynb`](notebooks/04_TCN.ipynb) |
+| GRU | [`05_GRU.ipynb`](notebooks/05_GRU.ipynb) |
+| Model comparison on the test engines | [`evaluate.ipynb`](notebooks/evaluate.ipynb) |
+| Fault isolation (per-sensor residuals, GRU) | [`06_fault_isolation.ipynb`](notebooks/06_fault_isolation.ipynb) |
+| Domain shift Fc 1 / Fc 2 and adaptation (tuned CNN) | [`07_domain_shift.ipynb`](notebooks/07_domain_shift.ipynb) |
+| Plots for the presentation | [`presentation_plots.ipynb`](notebooks/presentation_plots.ipynb) |
+
+All notebooks are saved with their outputs, so the results can be read without running anything.
+
+Other files:
+
+- [`src/pipeline.py`](src/pipeline.py): shared helpers (data loading, cycle scoring, residual prediction for all model types, saving/loading models)
+- [`models/`](models/): saved models with `config.json` (incl. `tau`); [`cnn_tuned/tuning_log.csv`](models/cnn_tuned/tuning_log.csv) holds all tuning runs
+- [`presentation/`](presentation/): slides ([`slides.pdf`](presentation/slides.pdf)) and plots
+- [`docs/`](docs/): Quarto notes
+- [`03b_CNN_tuning_run1.ipynb`](notebooks/03b_CNN_tuning_run1.ipynb): first tuning run (kept for reference)
+- [`data_loader.ipynb`](notebooks/data_loader.ipynb), [`data_exploration.ipynb`](notebooks/data_exploration.ipynb): early lab notebooks, not part of the final pipeline
+
+## Running (optional)
 
 ```bash
-uv sync                # Python >= 3.12, deps in pyproject.toml
-uv run jupyter lab     # or just open notebooks in your IDE with the .venv kernel
+uv sync
+uv run jupyter lab
 ```
 
-Notebooks resolve the project root themselves (work from `notebooks/` or repo root). `data/` is gitignored; `models/` is committed.
+Run [`data_loader_full.ipynb`](notebooks/data_loader_full.ipynb) first (creates `data/`, which is gitignored). Trained models are already in `models/`.
 
-## Run order
+## AI declaration
 
-1. `notebooks/data_loader_full.ipynb` – downloads + preprocesses data (needed for everything below)
-2. `01_baseline_linear.ipynb`, `02_baseline_pca.ipynb` – train + save models
-3. `evaluate.ipynb` – compare all saved models on test
-
-## Data (`data/processed/`, created by `data_loader_full`)
-
-| File | Content |
-|---|---|
-| `train.parquet` | units 5, 10, 18, 20, all cycles, no labels |
-| `val.parquet` | units 2, 16, no labels |
-| `test.parquet` | units 11, 14, 15, with labels (`hs`, `RUL`, `T`) |
-| `scaler.joblib` | MinMaxScaler fit on train cycles ≤ 20 (W + X_s) |
-| `metadata.json` | column groups (`W_names`, `X_s_names`), split ids, `healthy_max_cycle` |
-| `summary_units.csv` | per-unit split, flight class `Fc`, max cycle, rows |
-
-- Raw file `data/raw/N-CMAPSS_DS02-006.h5` is downloaded from figshare with MD5 check.
-- Config at the top of the loader: unit splits, `HEALTHY_MAX_CYCLE = 20`, `DOWNSAMPLE_STRIDE` (1 = 1 Hz full; e.g. 10 for faster iteration), `FORCE_DOWNLOAD`.
-- Virtual sensors (`X_v`) are excluded. Train/val have no labels, to avoid leakage.
-- Domain shift: train/val are all `Fc = 3` (long flights), test covers other flight classes.
-
-## Notebooks
-
-| Notebook | Purpose |
-|---|---|
-| `data_loader_full.ipynb` | **Main loader.** Download, split, scale, write parquet/metadata. |
-| `test_labels_overview.ipynb` | Plots test labels: `RUL`, `hs`, component health modifiers θ, flight duration per `Fc`. |
-| `01_baseline_linear.ipynb` | Linear regression `W → X_s`. Fit on healthy train cycles, `tau` = 99th percentile of healthy val cycle scores. Saves to `models/baseline_linear/`. |
-| `02_baseline_pca.ipynb` | PCA (5 components) reconstruction of `[W, X_s]`. Same `tau` rule. Saves to `models/baseline_pca/`. |
-| `evaluate.ipynb` | Loads every `models/*/` and scores test engines: AUROC, precision, recall, healthy FPR, correlation with fault, and alarm timing vs true fault onset `t_s`. |
-| `data_loader.ipynb`, `data_exploration.ipynb` | Older, from the lab: small `data/data.h5` (gdown) loader and EDA. Independent of the pipeline above. |
-
-## Code (`src/pipeline.py`)
-
-Shared helpers used by the baselines and evaluation:
-
-- `load_split(split, healthy_only, scale)` – load a parquet split, optionally only cycles ≤ 20 and scaled
-- `score_cycles(df, residuals)` – row MSE → median per `(unit, cycle)` = cycle score `S_C`
-- `predict_residuals(model, config, df, meta)` – residuals for `regression` or `reconstruction` models
-- `save_model_bundle` / `load_model_bundle` – `models/<name>/model.joblib` + `config.json`
-
-## Adding a model
-
-Fit on `load_split("train", healthy_only=True)`, set `tau` from healthy val cycle scores, then call `save_model_bundle(name, model, config)`. `config` needs `input_mode` (`"regression"` = predict `X_s` from `W`, or `"reconstruction"` = needs `.transform`/`.inverse_transform`) and `tau`. `evaluate.ipynb` picks it up automatically.
-
-## Docs
-
-`docs/` is a Quarto site (notes, dataset/script PDFs, presentation). Build with `quarto render docs`.
+We used AI tools (Claude Code) to help with writing and refactoring code, creating plots and polishing the text in the notebooks. The project setup, modelling decisions, experiments and the interpretation of the results are our own, and all generated content was checked by us.
