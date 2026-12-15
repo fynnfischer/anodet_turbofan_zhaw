@@ -378,6 +378,21 @@
       gap: 14px;
     }
 
+    /* Domain shift slide: operating-condition histograms (2 x 2), residuals on one flight (2 x 3), score plot */
+    .plots-2.ds-cond {
+      grid-template-columns: 7.4fr 7.4fr 5.6fr;
+      gap: 14px;
+    }
+
+    /* no findings below: center the plots vertically and let them use the freed height */
+    .slide.stacked .plots-2.ds-cond {
+      margin-bottom: auto;
+    }
+
+    .slide.stacked .plots-2.ds-cond img {
+      max-height: 70vh;
+    }
+
     /* Plots + findings form one block, centered vertically below the title */
     .slide.stacked .plots-2 {
       flex: 0 0 auto;
@@ -1151,25 +1166,10 @@
     <!-- Domain shift (07_domain_shift.ipynb, sections 2-5): tuned CNN, same detector as the final evaluation -->
     <section class="slide stacked">
       <h2>Domain Shift: <span class="mono">Fc = 3</span> &rarr; <span class="mono">Fc = 2</span> and <span class="mono">Fc = 1</span></h2>
-      <div class="info-line"><strong>Setup:</strong> CNN trained on Fc&nbsp;3 only, applied unchanged to the test engines U15 (Fc&nbsp;2) and U14 (Fc&nbsp;1) &middot; same detector as the final evaluation (smoothing over 8 cycles, &tau; = 1.5&nbsp;&times; healthy max)</div>
-      <div class="plots-2 plots-3">
-        <img src="plots/10a_ds_altitude.png" alt="Share of healthy flight time per altitude for Fc 3 training and the three test engines, and the CNN error per altitude band" />
-        <img src="plots/10b_ds_residuals.png" alt="Signed P24 residual over one representative healthy flight of U11, U15 and U14 with the altitude profile" />
+      <div class="plots-2 ds-cond">
+        <img src="plots/10a_ds_operating_conditions.png" alt="Share of healthy flight time per altitude, Mach, throttle and fan inlet temperature for Fc 3 training and the three test engines" />
+        <img src="plots/10b_ds_residuals.png" alt="Signed P24 and T48 residual over one representative healthy flight of U11, U15 and U14 with the altitude profile" />
         <img src="plots/10c_ds_scores.png" alt="Smoothed cycle score divided by the threshold for U11, U15 and U14, with alarms on healthy cycles marked" />
-      </div>
-      <div class="facts findings">
-        <div class="task-col">
-          <div class="task-label">Why: Fc 1 flies short and low</div>
-          <div class="task-detail">U14 spends 94% of its flight time at 10&ndash;15k&nbsp;ft, Fc&nbsp;3 only 18&ndash;20% (climb and descent). Same engine physics, different operating conditions: a covariate shift in <span class="mono">W</span>.</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">Where: the CNN's weakest regime</div>
-          <div class="task-detail">At 10&ndash;15k&nbsp;ft the error is 2.5&ndash;3.5&times; the healthy level for every engine. U14 is not predicted worse there, it just never leaves it: its residuals are 1.5&times; wider and shifted.</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">Effect: false alarms, not missed faults</div>
-          <div class="task-detail">U14: 80% of the healthy cycles above &tau;, from cycle 3 on. U15: only cycles 1 and 3 (smoothing not yet filled). The ranking still works: PR-AUC 0.988 (U14), 0.990 (U15).</div>
-        </div>
       </div>
     </section>
 
@@ -1177,28 +1177,6 @@
     <section class="slide">
       <h2>Domain Adaptation for <span class="mono">Fc = 1</span> (Unit 14)</h2>
       <div class="info-line"><strong>Protocol:</strong> adapt with the first 5 healthy U14 flights (like the &ldquo;3 verified July days&rdquo; in the lecture) &middot; score only flights 16&ndash;76 &middot; repeat with flights 6&ndash;10 and 11&ndash;15 &middot; fine-tuning with 3 seeds</div>
-      <div class="facts facts-4 da-steps">
-        <div class="task-col">
-          <div class="task-label">Decision level</div>
-          <div class="task-value">Recalibrate &tau;</div>
-          <div class="task-detail">Same rule (1.5&nbsp;&times; healthy max), now including the 5 target flights. Model unchanged</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">Output level</div>
-          <div class="task-value">Linear correction</div>
-          <div class="task-detail">Per sensor <span class="mono">a&middot;f + b</span>, or with the operating point <span class="mono">b&middot;f + A&middot;w + c</span>, fit on the 5 flights</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">Feature level</div>
-          <div class="task-value">Latent alignment</div>
-          <div class="task-detail">Map the 64 CNN features of Fc&nbsp;1 onto the Fc&nbsp;3 mean / std (AdaBN idea), no training</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">Model level</div>
-          <div class="task-value">Fine-tuning + replay</div>
-          <div class="task-detail">Whole CNN, 8 epochs at lr 10<sup>&minus;4</sup>, Fc&nbsp;1 windows mixed 1:1 with Fc&nbsp;3 windows</div>
-        </div>
-      </div>
       <div class="plots-2 plots-rank da-rank">
         <div class="ranking">
           <div class="task-label">Results (flights 1&ndash;5)</div>
@@ -1208,27 +1186,12 @@
             <tr><td><span class="res-dot" style="background:#16537e"></span>Recal. &tau;</td><td>0%</td><td>12</td><td>0.988</td></tr>
             <tr><td><span class="res-dot" style="background:#d97706"></span>Linear</td><td>0%</td><td>14</td><td>0.994</td></tr>
             <tr><td><span class="res-dot" style="background:#e0a96d"></span>Linear + w</td><td>0%</td><td>9</td><td>0.989</td></tr>
-            <tr><td><span class="res-dot" style="background:#7b4ea3"></span>Latent</td><td>5%</td><td>&ndash;</td><td>0.545</td></tr>
             <tr><td><span class="res-dot" style="background:#c0392b"></span>Fine-tune</td><td>0%</td><td>7&nbsp;&plusmn;&nbsp;5</td><td>1.000</td></tr>
           </table>
           <div class="rank-note">Delay: cycles from the onset (36) to the first alarm. U11 in-domain: 9. &ndash; = no usable alarm.</div>
         </div>
-        <img src="plots/10d_da_scores.png" alt="U14 smoothed score divided by each method's threshold for no adaptation, recalibrated threshold and fine-tuning with three seeds" />
-        <img src="plots/10e_da_robustness.png" alt="False alarms and alarm delay per method for the three adaptation sets" />
-      </div>
-      <div class="facts findings">
-        <div class="task-col">
-          <div class="task-label">Recalibrating the threshold is enough</div>
-          <div class="task-detail">No false alarms for every adaptation set, no change to the model. The price: the alarm comes 12 cycles after the onset (U11: 9).</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">Fine-tuning: best case, not robust</div>
-          <div class="task-detail">With flights 1&ndash;5: perfect ranking and the earliest alarm. But it depends on seed and flights (delay 12&ndash;17 with the other sets) and costs Fc&nbsp;3 performance (val PR-AUC 0.977 &rarr; 0.956).</div>
-        </div>
-        <div class="task-col">
-          <div class="task-label">Adaptation must keep the physics</div>
-          <div class="task-detail">Linear corrections are unstable (90% false alarms with flights 6&ndash;10). Latent alignment removes the operating point itself and fails. Fc&nbsp;2 needs no adaptation.</div>
-        </div>
+        <img src="plots/10d_da_scores.png" alt="U14 smoothed score divided by each method's threshold for no adaptation, recalibrated threshold, both linear output corrections and fine-tuning with three seeds" />
+        <img src="plots/10e_da_pr.png" alt="Precision-recall curves on the scored U14 flights for the recalibrated threshold, both linear output corrections and fine-tuning" />
       </div>
     </section>
 
