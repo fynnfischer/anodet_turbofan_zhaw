@@ -1,0 +1,20 @@
+{
+  "presentation.qmd": {
+    "presentation.html": "4010074c"
+  },
+  "dataset.qmd": {
+    "dataset.html": "ef688074"
+  },
+  "index.qmd": {
+    "index.html": "fa60b7f0"
+  },
+  "notes/index.qmd": {
+    "index.html": "86d0eb07"
+  },
+  "notes/example.qmd": {
+    "example.html": "06b36e33"
+  },
+  "script.qmd": {
+    "script.html": "556e3946"
+  }
+}

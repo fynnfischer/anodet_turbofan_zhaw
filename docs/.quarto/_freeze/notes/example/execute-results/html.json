@@ -1,0 +1,12 @@
+{
+  "hash": "eb34bf944465f74aaf420fdb4059f415",
+  "result": {
+    "engine": "jupyter",
+    "markdown": "---\ntitle: \"Thoughts Fynn\"\ndate: 2026-11-30\n---\n\nWrite your notes in Markdown, with math ($x^2$), code and figures.\n\n::: {#136874d7 .cell execution_count=1}\n``` {.python .cell-code}\nprint(\"Code cells work too\")\n```\n:::\n\n\n",
+    "supporting": [
+      "example_files"
+    ],
+    "filters": [],
+    "includes": {}
+  }
+}

@@ -1,9 +1,0 @@
----
-title: "Notes"
-listing:
-  contents: "*.qmd"
-  type: default
-  sort: "date desc"
----
-
-Every `.qmd` file added to this folder shows up here automatically.
